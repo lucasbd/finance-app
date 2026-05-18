@@ -123,9 +123,9 @@ export function ExpenseCategoryChart({
               labelLine={false}
               isAnimationActive={false}
               label={({ percent }) =>
-                percent > 0.05
+                (percent ?? 0) > 0.05
                   ? `${(
-                      percent * 100
+                      (percent ?? 0) * 100
                     ).toFixed(0)}%`
                   : ''
               }

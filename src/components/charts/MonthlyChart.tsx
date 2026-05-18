@@ -99,8 +99,7 @@ availableYears,
 
             <Tooltip
               formatter={(
-                value: number
-              ) =>
+                value) =>
                 formatBRL(value)
               }
             />

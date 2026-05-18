@@ -8,8 +8,6 @@ import {
 
 import { MainLayout } from '../layouts/MainLayout'
 
-import { useAuth } from '../contexts/AuthContext'
-
 import { SummaryCard } from '../components/dashboard/SummaryCard'
 
 import { TransactionForm } from '../components/dashboard/TransactionForm'
@@ -41,9 +39,6 @@ function formatBRL(
 }
 
 export function DashboardPage() {
-
-  const { signOut } =
-    useAuth()
 
   const [
     refreshTrigger,
@@ -78,9 +73,7 @@ const {
     refreshTrigger
   )
 
-  async function handleLogout() {
-    await signOut()
-  }
+  
 
   function handleRefresh() {
     setRefreshTrigger(
