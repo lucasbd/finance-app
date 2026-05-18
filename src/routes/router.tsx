@@ -1,0 +1,47 @@
+import {
+    createBrowserRouter,
+    Navigate,
+} from 'react-router-dom'
+
+import { LoginPage } from '../pages/LoginPage'
+import { DashboardPage } from '../pages/DashboardPage'
+
+import { useAuth } from '../contexts/AuthContext'
+
+function ProtectedRoute({
+    children,
+}: {
+    children: React.ReactNode
+}) {
+    const { user, loading } = useAuth()
+
+    if (loading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                Carregando...
+            </div>
+        )
+    }
+
+    if (!user) {
+        return <Navigate to="/" replace />
+    }
+
+    return children
+}
+
+export const router = createBrowserRouter([
+    {
+        path: '/',
+        element: <LoginPage />,
+    },
+
+    {
+        path: '/dashboard',
+        element: (
+            <ProtectedRoute>
+                <DashboardPage />
+            </ProtectedRoute>
+        ),
+    },
+])

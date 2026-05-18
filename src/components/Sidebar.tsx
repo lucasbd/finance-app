@@ -1,0 +1,86 @@
+import {
+  LayoutDashboard,
+  Wallet,
+  ChartColumn,
+  Settings,
+  X,
+} from 'lucide-react'
+
+type Props = {
+  open: boolean
+
+  setOpen: React.Dispatch<
+    React.SetStateAction<boolean>
+  >
+}
+
+export function Sidebar({
+  open,
+  setOpen,
+}: Props) {
+  return (
+    <>
+      <div
+        onClick={() => setOpen(false)}
+        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+          open
+            ? 'opacity-100'
+            : 'pointer-events-none opacity-0'
+        }`}
+      />
+
+      <aside
+        className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-zinc-200 bg-white transition-transform duration-300 ${
+          open
+            ? 'translate-x-0'
+            : '-translate-x-full'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-zinc-200 p-6">
+          <div>
+            <h1 className="text-2xl font-bold text-zinc-900">
+              Finança
+            </h1>
+
+            <p className="mt-1 text-sm text-zinc-500">
+              Controle financeiro
+            </p>
+          </div>
+
+          <button
+            onClick={() => setOpen(false)}
+            className="rounded-xl p-2 transition hover:bg-zinc-100"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-2 p-4">
+          <button className="flex w-full items-center gap-3 rounded-2xl bg-violet-100 px-4 py-3 font-medium text-violet-700">
+            <LayoutDashboard size={20} />
+
+            Dashboard
+          </button>
+
+          <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
+            <Wallet size={20} />
+
+            Transações
+          </button>
+
+          <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
+            <ChartColumn size={20} />
+
+            Relatórios
+          </button>
+
+          <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
+            <Settings size={20} />
+
+            Configurações
+          </button>
+        </nav>
+      </aside>
+    </>
+  )
+}
