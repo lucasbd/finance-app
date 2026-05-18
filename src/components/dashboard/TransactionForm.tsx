@@ -1,4 +1,5 @@
 import { useState } from 'react'
+
 import { toast } from 'sonner'
 
 import { useAuth } from '../../contexts/AuthContext'
@@ -7,8 +8,19 @@ import {
   createTransaction,
 } from '../../services/transactions'
 
+import {
+  INCOME_CATEGORIES,
+  EXPENSE_CATEGORIES,
+  EXPENSE_SUBCATEGORIES,
+} from '../../lib/categories'
+
 export function TransactionForm() {
   const { user } = useAuth()
+
+  const [type, setType] =
+    useState<'income' | 'expense'>(
+      'income'
+    )
 
   const [title, setTitle] =
     useState('')
@@ -19,6 +31,21 @@ export function TransactionForm() {
   const [loading, setLoading] =
     useState(false)
 
+  const [
+    incomeCategory,
+    setIncomeCategory,
+  ] = useState('salary')
+
+  const [
+    primaryCategory,
+    setPrimaryCategory,
+  ] = useState('essencial')
+
+  const [
+    secondaryCategory,
+    setSecondaryCategory,
+  ] = useState('alimentacao')
+
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
   ) {
@@ -26,21 +53,46 @@ export function TransactionForm() {
 
     if (!user) return
 
+    if (!title.trim()) {
+      toast.error(
+        'Informe uma descrição'
+      )
+
+      return
+    }
+
+    if (
+      !amount ||
+      Number(amount) <= 0
+    ) {
+      toast.error(
+        'Informe um valor válido'
+      )
+
+      return
+    }
+
     try {
       setLoading(true)
 
       await createTransaction({
         user_id: user.id,
 
-        type: 'income',
+        type,
 
         title,
 
         amount: Number(amount),
 
-        primary_category: 'Receita',
+        category:
+          type === 'income'
+            ? incomeCategory
+            : primaryCategory,
 
-        secondary_category: 'Salário',
+        subcategory:
+          type === 'expense'
+            ? secondaryCategory
+            : null,
 
         transaction_date:
           new Date().toISOString(),
@@ -52,15 +104,16 @@ export function TransactionForm() {
       setAmount('')
 
       toast.success(
-  'Receita adicionada'
-)
-      
+        type === 'income'
+          ? 'Receita adicionada'
+          : 'Despesa adicionada'
+      )
     } catch (error) {
       console.error(error)
 
       toast.error(
-  'Erro ao criar transação'
-)
+        'Erro ao criar transação'
+      )
     } finally {
       setLoading(false)
     }
@@ -72,10 +125,57 @@ export function TransactionForm() {
       className="rounded-3xl bg-white p-6 shadow-sm"
     >
       <h2 className="mb-6 text-2xl font-bold">
-        Nova Receita
+        Nova Transação
       </h2>
 
+      <div className="mb-6 flex rounded-2xl bg-zinc-100 p-1">
+        <button
+          type="button"
+          onClick={() =>
+            setType('income')
+          }
+          className={`flex-1 rounded-xl px-4 py-2 text-sm font-medium transition ${
+            type === 'income'
+              ? 'bg-white text-emerald-600 shadow'
+              : 'text-zinc-500'
+          }`}
+        >
+          Receita
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            setType('expense')
+          }
+          className={`flex-1 rounded-xl px-4 py-2 text-sm font-medium transition ${
+            type === 'expense'
+              ? 'bg-white text-red-500 shadow'
+              : 'text-zinc-500'
+          }`}
+        >
+          Despesa
+        </button>
+      </div>
+
       <div className="space-y-4">
+        <div>
+          <label className="mb-2 block text-sm font-medium text-zinc-700">
+            Valor (R$)
+          </label>
+
+          <input
+            type="number"
+            step="0.01"
+            value={amount}
+            onChange={(e) =>
+              setAmount(e.target.value)
+            }
+            className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
+            placeholder="0,00"
+          />
+        </div>
+
         <div>
           <label className="mb-2 block text-sm font-medium text-zinc-700">
             Descrição
@@ -88,28 +188,110 @@ export function TransactionForm() {
               setTitle(e.target.value)
             }
             className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
-            placeholder="Ex: Salário"
-            required
+            placeholder="Ex: Supermercado"
           />
         </div>
 
-        <div>
-          <label className="mb-2 block text-sm font-medium text-zinc-700">
-            Valor
-          </label>
+        {type === 'income' ? (
+          <div>
+            <label className="mb-2 block text-sm font-medium text-zinc-700">
+              Categoria
+            </label>
 
-          <input
-            type="number"
-            step="0.01"
-            value={amount}
-            onChange={(e) =>
-              setAmount(e.target.value)
-            }
-            className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
-            placeholder="0,00"
-            required
-          />
-        </div>
+            <select
+              value={incomeCategory}
+              onChange={(e) =>
+                setIncomeCategory(
+                  e.target.value
+                )
+              }
+              className="w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
+            >
+              {INCOME_CATEGORIES.map(
+                (category) => (
+                  <option
+                    key={
+                      category.value
+                    }
+                    value={
+                      category.value
+                    }
+                  >
+                    {category.label}
+                  </option>
+                )
+              )}
+            </select>
+          </div>
+        ) : (
+          <>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-zinc-700">
+                Categoria
+              </label>
+
+              <select
+                value={
+                  primaryCategory
+                }
+                onChange={(e) =>
+                  setPrimaryCategory(
+                    e.target.value
+                  )
+                }
+                className="w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
+              >
+                {EXPENSE_CATEGORIES.map(
+                  (category) => (
+                    <option
+                      key={
+                        category.value
+                      }
+                      value={
+                        category.value
+                      }
+                    >
+                      {category.label}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-zinc-700">
+                Categoria secundária
+              </label>
+
+              <select
+                value={
+                  secondaryCategory
+                }
+                onChange={(e) =>
+                  setSecondaryCategory(
+                    e.target.value
+                  )
+                }
+                className="w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
+              >
+                {EXPENSE_SUBCATEGORIES.map(
+                  (category) => (
+                    <option
+                      key={
+                        category.value
+                      }
+                      value={
+                        category.value
+                      }
+                    >
+                      {category.label}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+          </>
+        )}
 
         <button
           type="submit"
@@ -118,7 +300,7 @@ export function TransactionForm() {
         >
           {loading
             ? 'Salvando...'
-            : 'Adicionar Receita'}
+            : 'Adicionar Transação'}
         </button>
       </div>
     </form>

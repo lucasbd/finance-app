@@ -29,6 +29,13 @@ export function TransactionList() {
   const [transactions, setTransactions] =
     useState<Transaction[]>([])
 
+const [filter, setFilter] =
+  useState<
+    'all' |
+    'income' |
+    'expense'
+  >('all')
+
   async function loadTransactions() {
     try {
       const data =
@@ -58,14 +65,71 @@ export function TransactionList() {
     loadTransactions()
   }, [])
 
+const filteredTransactions =
+  transactions.filter(
+    (transaction) => {
+      if (filter === 'all') {
+        return true
+      }
+
+      return (
+        transaction.type ===
+        filter
+      )
+    }
+  )
+
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm">
-      <h2 className="mb-6 text-2xl font-bold">
-        Histórico
-      </h2>
+      <div className="mb-6 flex items-center justify-between">
+  <h2 className="text-2xl font-bold">
+    Histórico
+  </h2>
+
+  <div className="flex rounded-2xl bg-zinc-100 p-1">
+    <button
+      onClick={() =>
+        setFilter('all')
+      }
+      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+        filter === 'all'
+          ? 'bg-white shadow'
+          : 'text-zinc-500'
+      }`}
+    >
+      Todas
+    </button>
+
+    <button
+      onClick={() =>
+        setFilter('income')
+      }
+      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+        filter === 'income'
+          ? 'bg-white text-emerald-600 shadow'
+          : 'text-zinc-500'
+      }`}
+    >
+      Receitas
+    </button>
+
+    <button
+      onClick={() =>
+        setFilter('expense')
+      }
+      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+        filter === 'expense'
+          ? 'bg-white text-red-500 shadow'
+          : 'text-zinc-500'
+      }`}
+    >
+      Despesas
+    </button>
+  </div>
+</div>
 
       <div className="space-y-4">
-        {transactions.map(
+        {filteredTransactions.map(
           (transaction) => (
             <div
               key={transaction.id}

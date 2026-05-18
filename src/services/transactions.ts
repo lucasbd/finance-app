@@ -13,9 +13,9 @@ export type CreateTransactionDTO = {
 
   amount: number
 
-  primary_category: string
+  category: string
 
-  secondary_category: string
+  subcategory: string | null
 
   transaction_date: string
 
