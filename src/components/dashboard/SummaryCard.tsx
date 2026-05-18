@@ -1,17 +1,13 @@
-import type { LucideIcon } from 'lucide-react'
-
-import { Pencil } from 'lucide-react'
+import {
+  Pencil,
+} from 'lucide-react'
 
 type Props = {
   title: string
   value: string
-
-  icon: LucideIcon
-
+  icon: any
   color?: string
-
   highlight?: boolean
-
   editable?: boolean
 }
 
@@ -19,60 +15,51 @@ export function SummaryCard({
   title,
   value,
   icon: Icon,
-
-  color = 'text-violet-500',
-
+  color = 'text-zinc-500',
   highlight = false,
-
   editable = false,
 }: Props) {
+  if (highlight) {
+    return (
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-700 to-violet-400 p-5 text-white shadow-lg transition hover:shadow-xl">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-white/90">
+            {title}
+          </span>
+
+          <Icon className="h-5 w-5" />
+        </div>
+
+        <p className="mt-4 text-4xl font-semibold tracking-tight">
+          {value}
+        </p>
+
+        <div className="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-white/10 blur-3xl" />
+      </div>
+    )
+  }
+
   return (
-    <div
-      className={`rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-        highlight
-          ? 'border-0 bg-gradient-to-r from-violet-500 to-violet-400 text-white'
-          : 'bg-white shadow-sm'
-      }`}
-    >
+    <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:shadow-md">
       <div className="flex items-center justify-between">
-        <span
-          className={`text-sm font-medium ${
-            highlight
-              ? 'text-white/80'
-              : 'text-zinc-500'
-          }`}
-        >
+        <span className="text-sm font-medium text-zinc-500">
           {title}
         </span>
 
         <div className="flex items-center gap-2">
           {editable && (
-            <button className="flex h-7 w-7 items-center justify-center rounded-md transition hover:bg-zinc-100">
-              <Pencil
-                size={14}
-                className="text-zinc-500"
-              />
+            <button className="text-zinc-400 transition hover:text-zinc-700">
+              <Pencil className="h-4 w-4" />
             </button>
           )}
 
           <Icon
-            size={20}
-            className={
-              highlight
-                ? 'text-white'
-                : color
-            }
+            className={`h-5 w-5 ${color}`}
           />
         </div>
       </div>
 
-      <p
-        className={`mt-3 text-3xl font-semibold tracking-tight ${
-          highlight
-            ? 'text-white'
-            : 'text-zinc-900'
-        }`}
-      >
+      <p className="mt-4 text-4xl font-semibold tracking-tight text-zinc-900">
         {value}
       </p>
     </div>

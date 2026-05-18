@@ -15,7 +15,11 @@ type Props = {
 export function Header({
   setSidebarOpen,
 }: Props) {
-  const { signOut } = useAuth()
+
+  const {
+    user,
+    signOut,
+  } = useAuth()
 
   async function handleLogout() {
     await signOut()
@@ -24,7 +28,9 @@ export function Header({
   return (
     <header className="border-b border-zinc-200 bg-white/80 backdrop-blur">
       <div className="flex items-center justify-between px-8 py-5">
+
         <div className="flex items-center gap-4">
+
           <button
             onClick={() =>
               setSidebarOpen(true)
@@ -39,14 +45,19 @@ export function Header({
           </div>
 
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">
-              Finança
+            <h1 className="text-3xl font-bold text-zinc-900">
+              Dashboard
             </h1>
 
             <p className="text-sm text-zinc-500">
-              Controle financeiro pessoal em BRL
+              Olá,{' '}
+              {
+                user?.user_metadata
+                  ?.full_name
+              }
             </p>
           </div>
+
         </div>
 
         <button
@@ -57,6 +68,7 @@ export function Header({
 
           Sair
         </button>
+
       </div>
     </header>
   )

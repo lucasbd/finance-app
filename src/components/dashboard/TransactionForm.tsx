@@ -14,7 +14,13 @@ import {
   EXPENSE_SUBCATEGORIES,
 } from '../../lib/categories'
 
-export function TransactionForm() {
+type Props = {
+  onTransactionCreated: () => void
+}
+
+export function TransactionForm({
+  onTransactionCreated,
+}: Props) {
   const { user } = useAuth()
 
   const [type, setType] =
@@ -40,6 +46,13 @@ export function TransactionForm() {
     primaryCategory,
     setPrimaryCategory,
   ] = useState('essencial')
+
+const [transactionDate, setTransactionDate] =
+  useState(
+    new Date()
+      .toISOString()
+      .split('T')[0]
+  )
 
   const [
     secondaryCategory,
@@ -95,7 +108,7 @@ export function TransactionForm() {
             : null,
 
         transaction_date:
-          new Date().toISOString(),
+          transactionDate,
 
         is_installment: false,
       })
@@ -108,6 +121,7 @@ export function TransactionForm() {
           ? 'Receita adicionada'
           : 'Despesa adicionada'
       )
+      onTransactionCreated()
     } catch (error) {
       console.error(error)
 
@@ -159,22 +173,41 @@ export function TransactionForm() {
       </div>
 
       <div className="space-y-4">
-        <div>
-          <label className="mb-2 block text-sm font-medium text-zinc-700">
-            Valor (R$)
-          </label>
+        <div className="grid gap-4 md:grid-cols-2">
+  <div>
+    <label className="mb-2 block text-sm font-medium text-zinc-700">
+      Valor (R$)
+    </label>
 
-          <input
-            type="number"
-            step="0.01"
-            value={amount}
-            onChange={(e) =>
-              setAmount(e.target.value)
-            }
-            className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
-            placeholder="0,00"
-          />
-        </div>
+    <input
+      type="number"
+      step="0.01"
+      value={amount}
+      onChange={(e) =>
+        setAmount(e.target.value)
+      }
+      className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
+      placeholder="0,00"
+    />
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-medium text-zinc-700">
+      Data
+    </label>
+
+    <input
+      type="date"
+      value={transactionDate}
+      onChange={(e) =>
+        setTransactionDate(
+          e.target.value
+        )
+      }
+      className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
+    />
+  </div>
+</div>
 
         <div>
           <label className="mb-2 block text-sm font-medium text-zinc-700">
