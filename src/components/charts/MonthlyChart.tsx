@@ -98,10 +98,11 @@ availableYears,
             />
 
             <Tooltip
-              formatter={(
-                value) =>
-                formatBRL(value)
-              }
+              formatter={(value) =>
+  formatBRL(
+    Number(value || 0)
+  )
+}
             />
 
             <Legend />
