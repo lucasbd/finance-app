@@ -8,6 +8,9 @@ import { DashboardPage } from '../pages/DashboardPage'
 
 import { useAuth } from '../contexts/AuthContext'
 
+import { ResetPasswordPage }
+from '../pages/ResetPasswordPage'
+
 function ProtectedRoute({
     children,
 }: {
@@ -44,4 +47,9 @@ export const router = createBrowserRouter([
             </ProtectedRoute>
         ),
     },
+
+    {
+  path: '/reset-password',
+  element: <ResetPasswordPage />,
+},
 ])

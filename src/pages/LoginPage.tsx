@@ -8,14 +8,23 @@ import { useNavigate } from 'react-router-dom'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { useAuth } from '../contexts/AuthContext'
 
+import { toast }
+from 'sonner'
+
 export function LoginPage() {
   const navigate = useNavigate()
 
-  const { signIn, signUp } = useAuth()
+  const {
+  signIn,
+  signUp,
+  resetPassword,
+} = useAuth()
 
-  const [tab, setTab] = useState<'login' | 'register'>(
-    'login'
-  )
+const [tab, setTab] = useState<
+  'login' |
+  'register' |
+  'reset'
+>('login')
 
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
@@ -33,21 +42,45 @@ export function LoginPage() {
       setLoading(true)
 
       if (tab === 'login') {
-        await signIn(email, password)
 
-        navigate('/dashboard')
-      } else {
-        await signUp(
-  firstName,
-  lastName,
-  email,
-  password
+  await signIn(
+    email,
+    password
+  )
+
+  navigate('/dashboard')
+
+} else if (
+  tab === 'register'
+) {
+
+  await signUp(
+    firstName,
+    lastName,
+    email,
+    password
+  )
+
+  toast.success(
+  'Conta criada com sucesso!'
 )
 
-        alert('Conta criada com sucesso!')
+  setTab('login')
 
-        setTab('login')
-      }
+} else if (
+  tab === 'reset'
+) {
+
+  await resetPassword(
+    email
+  )
+
+  toast.success(
+  'Email de recuperação enviado!'
+)
+
+  setTab('login')
+}
     } catch (error: any) {
       alert(error.message)
     } finally {
@@ -98,11 +131,18 @@ export function LoginPage() {
           </button>
 
           <button
-            type="button"
-            className="flex-1 py-2 font-medium text-zinc-400"
-          >
-            Alterar senha
-          </button>
+  type="button"
+  onClick={() =>
+    setTab('reset')
+  }
+  className={`flex-1 rounded-xl py-2 font-medium transition ${
+    tab === 'reset'
+      ? 'bg-white shadow'
+      : 'text-zinc-500'
+  }`}
+>
+  Recuperar senha
+</button>
         </div>
 
         <form
@@ -161,7 +201,7 @@ export function LoginPage() {
               required
             />
           </div>
-
+          {tab !== 'reset' && (
           <div>
             <label className="mb-2 block text-sm font-medium text-zinc-700">
               Senha
@@ -177,18 +217,20 @@ export function LoginPage() {
               required
             />
           </div>
-
+)}
           <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-2xl bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading
-              ? 'Carregando...'
-              : tab === 'login'
-              ? 'Entrar'
-              : 'Cadastrar'}
-          </button>
+  type="submit"
+  disabled={loading}
+  className="w-full rounded-2xl bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+>
+  {loading
+    ? 'Carregando...'
+    : tab === 'login'
+    ? 'Entrar'
+    : tab === 'register'
+    ? 'Cadastrar'
+    : 'Enviar recuperação'}
+</button>
         </form>
       </div>
     </AuthLayout>

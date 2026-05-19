@@ -27,6 +27,10 @@ type AuthContextType = {
     ) => Promise<void>
 
     signOut: () => Promise<void>
+
+    resetPassword: (
+        email: string
+    ) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType>(
@@ -112,6 +116,24 @@ export function AuthProvider({
         await supabase.auth.signOut()
     }
 
+    async function resetPassword(
+  email: string
+) {
+
+  const { error } =
+    await supabase.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo:
+          'https://seusaldo.pages.dev/reset-password',
+      }
+    )
+
+  if (error) {
+    throw error
+  }
+}
+
     return (
         <AuthContext.Provider
             value={{
@@ -121,6 +143,7 @@ export function AuthProvider({
                 signIn,
                 signUp,
                 signOut,
+                resetPassword,
             }}
         >
             {children}
