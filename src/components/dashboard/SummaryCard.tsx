@@ -1,5 +1,7 @@
 import {
   Pencil,
+  Eye,
+  EyeOff,
 } from 'lucide-react'
 
 type Props = {
@@ -9,6 +11,10 @@ type Props = {
   color?: string
   highlight?: boolean
   editable?: boolean
+  showValues: boolean
+  setShowValues: React.Dispatch<
+    React.SetStateAction<boolean>
+    >
 }
 
 export function SummaryCard({
@@ -18,6 +24,8 @@ export function SummaryCard({
   color = 'text-zinc-500',
   highlight = false,
   editable = false,
+  showValues = true,
+setShowValues,
 }: Props) {
   if (highlight) {
     return (
@@ -27,11 +35,34 @@ export function SummaryCard({
             {title}
           </span>
 
-          <Icon className="h-5 w-5" />
+          <div className="flex items-center gap-2">
+
+  {setShowValues && (
+    <button
+      onClick={() =>
+        setShowValues(
+          !showValues
+        )
+      }
+      className="transition hover:scale-110"
+    >
+      {showValues ? (
+        <Eye className="h-5 w-5" />
+      ) : (
+        <EyeOff className="h-5 w-5" />
+      )}
+    </button>
+  )}
+
+  <Icon className="h-5 w-5" />
+
+</div>
         </div>
 
         <p className="mt-4 text-4xl font-semibold tracking-tight">
-          {value}
+          {showValues
+  ? value
+  : '••••••'}
         </p>
 
         <div className="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-white/10 blur-3xl" />
@@ -60,7 +91,9 @@ export function SummaryCard({
       </div>
 
       <p className="mt-4 text-4xl font-semibold tracking-tight text-zinc-900">
-        {value}
+        {showValues
+  ? value
+  : '••••••'}
       </p>
     </div>
   )

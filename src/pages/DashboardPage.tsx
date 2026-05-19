@@ -46,6 +46,11 @@ export function DashboardPage() {
   ] = useState(0)
 
   const [
+    showValues,
+    setShowValues,
+  ] = useState(true)
+
+  const [
     selectedYear,
     setSelectedYear,
   ] = useState(2026)
@@ -91,33 +96,36 @@ const {
           icon={Wallet}
           color="text-violet-500"
           editable
+          showValues={showValues}
+          setShowValues={setShowValues}
+          
         />
 
         <SummaryCard
           title="Receitas"
-          value={formatBRL(
-            income
-          )}
+          value={formatBRL(income)}
           icon={TrendingUp}
           color="text-emerald-500"
+          showValues={showValues}
+          setShowValues={setShowValues}
         />
 
         <SummaryCard
           title="Despesas"
-          value={formatBRL(
-            expense
-          )}
+          value={formatBRL(expense)}
           icon={TrendingDown}
           color="text-red-500"
+          showValues={showValues}
+          setShowValues={setShowValues}
         />
 
         <SummaryCard
           title="Saldo Total"
-          value={formatBRL(
-            total
-          )}
+          value={formatBRL(total)}
           icon={Wallet}
           highlight
+          showValues={showValues}
+          setShowValues={setShowValues}
         />
       </div>
 
