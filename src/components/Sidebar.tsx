@@ -1,8 +1,8 @@
 import {
   LayoutDashboard,
   Wallet,
-  ChartColumn,
-  Settings,
+  /*ChartColumn,
+  Settings,*/
   X,
 } from 'lucide-react'
 
