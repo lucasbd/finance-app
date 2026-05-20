@@ -46,9 +46,9 @@ availableYears,
 }: Props) {
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between">
 
         <h2 className="text-xl font-semibold text-zinc-900">
           Receitas e Despesas por Mês
@@ -63,7 +63,7 @@ availableYears,
               )
             )
           }
-          className="rounded-2xl border border-zinc-200 bg-white px-4 py-2 shadow-sm outline-none"
+          className="rounded-2xl border border-zinc-200 bg-white h-10 px-3 shadow-sm outline-none"
         >
           {availableYears.map(
   (year) => (
@@ -79,7 +79,7 @@ availableYears,
 
       </div>
 
-      <div className="h-[320px]">
+      <div className="h-[260px]">
 
         <ResponsiveContainer>
           <BarChart data={data}>

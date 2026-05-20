@@ -103,13 +103,13 @@ export function ExpenseCategoryChart({
     }))
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
       <h2 className="text-lg font-semibold text-zinc-900">
         {title}
       </h2>
 
-      <div className="mt-4 h-80">
+      <div className="mt-3 h-64">
 
         <ResponsiveContainer>
           <PieChart>
@@ -161,7 +161,7 @@ export function ExpenseCategoryChart({
             <Legend
               iconType="circle"
               wrapperStyle={{
-                paddingTop: 20,
+                paddingTop: 10,
                 fontSize: 13,
               }}
             />

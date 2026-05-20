@@ -21,10 +21,13 @@ import { useDashboardSummary } from '../hooks/useDashboardSummary'
 import { useExpenseCharts } from '../hooks/useExpenseCharts'
 
 import { MonthlyChart }
-from '../components/charts/MonthlyChart'
+  from '../components/charts/MonthlyChart'
 
 import { useMonthlyChart }
-from '../hooks/useMonthlyChart'
+  from '../hooks/useMonthlyChart'
+
+import { ExpenseCategoryTable }
+  from '../components/dashboard/ExpenseCategoryTable'
 
 function formatBRL(
   value: number
@@ -55,13 +58,13 @@ export function DashboardPage() {
     setSelectedYear,
   ] = useState(new Date().getFullYear())
 
-const {
-  data: monthlyData,
-  availableYears,
-} = useMonthlyChart(
-  refreshTrigger,
-  selectedYear
-)
+  const {
+    data: monthlyData,
+    availableYears,
+  } = useMonthlyChart(
+    refreshTrigger,
+    selectedYear
+  )
 
   const {
     income,
@@ -78,7 +81,7 @@ const {
     refreshTrigger
   )
 
-  
+
 
   function handleRefresh() {
     setRefreshTrigger(
@@ -88,8 +91,8 @@ const {
 
   return (
     <MainLayout>
-      
-            <div className="grid gap-6 md:grid-cols-4">
+
+      <div className="grid gap-6 md:grid-cols-4">
         <SummaryCard
           title="Saldo Bancário"
           value={formatBRL(0)}
@@ -98,7 +101,7 @@ const {
           editable
           showValues={showValues}
           setShowValues={setShowValues}
-          
+
         />
 
         <SummaryCard
@@ -141,20 +144,24 @@ const {
         />
       </div>
 
-<div className="mt-8">
-  <MonthlyChart
-  data={monthlyData}
-  selectedYear={
-    selectedYear
-  }
-  setSelectedYear={
-    setSelectedYear
-  }
-  availableYears={
-    availableYears
-  }
-/>
-</div>
+      <div className="mt-8">
+        <MonthlyChart
+          data={monthlyData}
+          selectedYear={
+            selectedYear
+          }
+          setSelectedYear={
+            setSelectedYear
+          }
+          availableYears={
+            availableYears
+          }
+        />
+      </div>
+
+      <div className="mt-8">
+        <ExpenseCategoryTable />
+      </div>
 
       <div id="transacoes" className="mt-8 grid gap-6 lg:grid-cols-2">
         <TransactionForm
@@ -163,14 +170,14 @@ const {
           }
         />
 
-       <TransactionList
-  refreshTrigger={
-    refreshTrigger
-  }
-  onTransactionDeleted={
-    handleRefresh
-  }
-/>
+        <TransactionList
+          refreshTrigger={
+            refreshTrigger
+          }
+          onTransactionDeleted={
+            handleRefresh
+          }
+        />
       </div>
     </MainLayout>
   )
