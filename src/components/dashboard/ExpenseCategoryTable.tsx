@@ -51,11 +51,19 @@ export function ExpenseCategoryTable() {
 
   const [viewMode, setViewMode] =
     useState<'all' | 'month'>(
-      'all'
+      'month'
     )
 
-  const [selectedMonth, setSelectedMonth] =
-    useState('')
+  const currentDate =
+  new Date()
+
+const currentMonth =
+  `${currentDate.getFullYear()}-${String(
+    currentDate.getMonth() + 1
+  ).padStart(2, '0')}`
+
+const [selectedMonth, setSelectedMonth] =
+  useState(currentMonth)
 
   useEffect(() => {
 
@@ -91,22 +99,7 @@ export function ExpenseCategoryTable() {
     ),
   ]
 
-  useEffect(() => {
-
-    if (
-      availableMonths.length > 0 &&
-      !selectedMonth
-    ) {
-
-      setSelectedMonth(
-        availableMonths[0]
-      )
-    }
-
-  }, [
-    availableMonths,
-    selectedMonth,
-  ])
+ 
 
   const filteredTransactions =
     transactions.filter(
