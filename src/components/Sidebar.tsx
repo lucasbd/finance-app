@@ -1,8 +1,11 @@
+import { Link }
+from 'react-router-dom'
+
 import {
   LayoutDashboard,
-  Wallet,
-  /*ChartColumn,
-  Settings,*/
+  /*Wallet,*/
+  /*ChartColumn,*/
+  Settings,
   X,
 } from 'lucide-react'
 
@@ -56,12 +59,16 @@ export function Sidebar({
         </div>
 
         <nav className="flex-1 space-y-2 p-4">
-          <button className="flex w-full items-center gap-3 rounded-2xl bg-violet-100 px-4 py-3 font-medium text-violet-700">
-            <LayoutDashboard size={20} />
+          <Link
+  to="/dashboard"
+  onClick={() => setOpen(false)}
+  className="flex w-full items-center gap-3 rounded-2xl bg-violet-100 px-4 py-3 font-medium text-violet-700"
+>
+  <LayoutDashboard size={20} />
 
-            Dashboard
-          </button>
-
+  Dashboard
+</Link>
+{/*
           <button 
           onClick={() => {
     document
@@ -78,19 +85,23 @@ export function Sidebar({
 
             Transações
           </button>
-{/*
+
           <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
             <ChartColumn size={20} />
 
             Relatórios
           </button>
+*/}
+         <Link
+  to="/settings"
+  onClick={() => setOpen(false)}
+  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
+>
+  <Settings size={20} />
 
-          <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
-            <Settings size={20} />
-
-            Configurações
-          </button>
-          */}
+  Configurações
+</Link>
+          
         </nav>
       </aside>
     </>
