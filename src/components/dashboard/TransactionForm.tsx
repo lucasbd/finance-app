@@ -14,6 +14,25 @@ import {
   EXPENSE_SUBCATEGORIES,
 } from '../../lib/categories'
 
+
+function addMonths(
+  dateString: string,
+  months: number
+) {
+
+  const date =
+    new Date(dateString)
+
+  date.setMonth(
+    date.getMonth() +
+      months
+  )
+
+  return date
+    .toISOString()
+    .split('T')[0]
+}
+
 type Props = {
   onTransactionCreated: () => void
 }
@@ -55,6 +74,16 @@ const [transactionDate, setTransactionDate] =
   )
 
   const [
+  installment,
+  setInstallment,
+] = useState(false)
+
+const [
+  installmentCount,
+  setInstallmentCount,
+] = useState('')
+
+  const [
     secondaryCategory,
     setSecondaryCategory,
   ] = useState('alimentacao')
@@ -88,30 +117,107 @@ const [transactionDate, setTransactionDate] =
     try {
       setLoading(true)
 
-      await createTransaction({
-        user_id: user.id,
+     const amountNumber =
+  Number(amount)
 
-        type,
+if (
+  installment &&
+  Number(
+    installmentCount
+  ) > 1
+) {
 
-        title,
+  const totalCents =
+    Math.round(
+      amountNumber * 100
+    )
 
-        amount: Number(amount),
+  const count =
+    Number(
+      installmentCount
+    )
 
-        category:
-          type === 'income'
-            ? incomeCategory
-            : primaryCategory,
+  const baseInstallment =
+    Math.floor(
+      totalCents / count
+    )
 
-        subcategory:
-          type === 'expense'
-            ? secondaryCategory
-            : null,
+  const remainder =
+    totalCents % count
 
-        transaction_date:
-          transactionDate,
+  for (
+    let i = 0;
+    i < count;
+    i++
+  ) {
 
-        is_installment: false,
-      })
+    const installmentValue =
+      (
+        baseInstallment +
+        (i === 0
+          ? remainder
+          : 0)
+      ) / 100
+
+   await createTransaction({
+  user_id: user.id,
+
+  type,
+
+  amount:
+    installmentValue,
+
+  title: `${title} ${
+    i + 1
+  }/${count}`,
+
+  category:
+    type === 'income'
+      ? incomeCategory
+      : primaryCategory,
+
+  subcategory:
+    type === 'expense'
+      ? secondaryCategory
+      : null,
+
+  transaction_date:
+    addMonths(
+      transactionDate,
+      i
+    ),
+
+  is_installment: true,
+})
+  }
+
+} else {
+
+  await createTransaction({
+  user_id: user.id,
+
+  type,
+
+  amount: amountNumber,
+
+  title,
+
+  category:
+    type === 'income'
+      ? incomeCategory
+      : primaryCategory,
+
+  subcategory:
+    type === 'expense'
+      ? secondaryCategory
+      : null,
+
+  transaction_date:
+    transactionDate,
+
+  is_installment: false,
+})
+}
 
       setTitle('')
       setAmount('')
@@ -323,8 +429,73 @@ const [transactionDate, setTransactionDate] =
                 )}
               </select>
             </div>
+
+<div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+
+  <div className="flex items-center gap-3">
+
+    <button
+      type="button"
+      onClick={() =>
+        setInstallment(
+          !installment
+        )
+      }
+      className={`relative h-7 w-12 rounded-full transition ${
+        installment
+          ? 'bg-violet-600'
+          : 'bg-zinc-300'
+      }`}
+    >
+
+      <span
+        className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
+          installment
+            ? 'left-6'
+            : 'left-1'
+        }`}
+      />
+
+    </button>
+
+    <span className="text-sm font-medium text-zinc-700">
+      Despesa Parcelada
+    </span>
+
+  </div>
+
+  {installment && (
+
+    <div className="mt-4 flex items-center gap-3">
+
+  <label className="text-sm font-medium text-zinc-700">
+    Nº de parcelas
+  </label>
+
+  <input
+    type="number"
+    min="2"
+    required={installment}
+    value={installmentCount}
+    onChange={(e) =>
+      setInstallmentCount(
+        e.target.value
+      )
+    }
+    placeholder="Ex: 3"
+    className="h-10 w-28 rounded-xl border border-zinc-200 px-4 outline-none transition focus:border-violet-500"
+  />
+
+</div>
+
+  )}
+
+</div>
+
           </>
         )}
+
+
 
         <button
           type="submit"

@@ -48,12 +48,12 @@ export function DashboardPage() {
   const [
     showValues,
     setShowValues,
-  ] = useState(true)
+  ] = useState(false)
 
   const [
     selectedYear,
     setSelectedYear,
-  ] = useState(2026)
+  ] = useState(new Date().getFullYear())
 
 const {
   data: monthlyData,
@@ -156,7 +156,7 @@ const {
 />
 </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div id="transacoes" className="mt-8 grid gap-6 lg:grid-cols-2">
         <TransactionForm
           onTransactionCreated={
             handleRefresh

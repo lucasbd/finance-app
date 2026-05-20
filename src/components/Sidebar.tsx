@@ -62,12 +62,23 @@ export function Sidebar({
             Dashboard
           </button>
 
-          <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
+          <button 
+          onClick={() => {
+    document
+      .getElementById('transacoes')
+      ?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+
+    setOpen(false)
+  }}
+          className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
             <Wallet size={20} />
 
             Transações
           </button>
-
+{/*
           <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
             <ChartColumn size={20} />
 
@@ -79,6 +90,7 @@ export function Sidebar({
 
             Configurações
           </button>
+          */}
         </nav>
       </aside>
     </>
