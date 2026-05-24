@@ -374,3 +374,28 @@ updateCategory({
     throw insertError
   }
 }
+
+export async function
+deleteCategory(
+  id: string
+) {
+
+  const {
+    error,
+  } = await supabase
+
+    .from('categories')
+
+    .update({
+      active: false,
+    })
+
+    .eq(
+      'id',
+      id
+    )
+
+  if (error) {
+    throw error
+  }
+}

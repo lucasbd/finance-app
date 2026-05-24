@@ -25,6 +25,8 @@ import {
 
   updateCategory,
 
+  deleteCategory,
+
 } from '../../services/categories'
 
 import { useAuth }
@@ -70,7 +72,10 @@ onCancel?: () => void
 
 onDelete?: (
   category: {
+    id: string
+
     value: string
+
     label: string
   }
 ) => void
@@ -382,9 +387,11 @@ const [
 const [
   deletingCategory,
   setDeletingCategory,
-] = useState<
-  string | null
->(null)
+] = useState<{
+  id: string
+
+  label: string
+} | null>(null)
 
 const [
   loading,
@@ -674,11 +681,11 @@ await updateCategory({
 
 onDelete={(category) => {
 
-  setDeletingCategory(
-    category.value
-  )
+  setDeletingCategory({
+    id: category.id,
+    label: category.label,
+  })
 }}
-
 />
 
   <TableSection
@@ -873,9 +880,17 @@ onDelete={(category) => {
       setEditingValue('')
     }
   }}
+
+  onDelete={(category) => {
+
+  setDeletingCategory({
+    id: category.id,
+    label: category.label,
+  })
+}}
 />
 
-   <TableSection
+<TableSection
   title="Subcategorias"
 
   type="subcategory"
@@ -887,61 +902,326 @@ onDelete={(category) => {
         'subcategory'
     )
   }
+
+  adding={
+    addingType ===
+    'subcategory'
+  }
+
+  newValue={newCategory}
+
+  onAdd={() => {
+
+    setAddingType(
+      'subcategory'
+    )
+  }}
+
+  onChange={
+    setNewCategory
+  }
+
+  onCancel={() => {
+
+    setAddingType(null)
+
+    setNewCategory('')
+  }}
+
+  onSave={async () => {
+
+    if (
+      !newCategory.trim()
+    ) {
+
+      toast.error(
+        'Informe o nome da subcategoria'
+      )
+
+      return
+    }
+
+    try {
+
+      if (!user) {
+        return
+      }
+
+      await createCategory({
+
+        userId: user.id,
+
+        type: 'subcategory',
+
+        value:
+          newCategory
+            .toLowerCase()
+            .replaceAll(
+              ' ',
+              '_'
+            ),
+
+        label:
+          newCategory,
+      })
+
+      await reloadCategories()
+
+      toast.success(
+        'Subcategoria adicionada'
+      )
+
+    } catch (error) {
+
+      console.error(error)
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Erro ao criar subcategoria'
+      )
+
+    } finally {
+
+      setNewCategory('')
+
+      setAddingType(null)
+    }
+  }}
+
+  editingCategory={editingCategory}
+
+  editingValue={editingValue}
+
+  onEdit={(category) => {
+
+    setEditingCategory(
+      category.id
+    )
+
+    setEditingValue(
+      category.label
+    )
+  }}
+
+  onEditChange={
+    setEditingValue
+  }
+
+  onEditCancel={() => {
+
+    setEditingCategory(null)
+
+    setEditingValue('')
+  }}
+
+  onEditSave={async () => {
+
+    if (
+      !editingValue.trim()
+    ) {
+
+      toast.error(
+        'Informe o nome da subcategoria'
+      )
+
+      return
+    }
+
+    const category =
+      categories.find(
+        (item) =>
+          item.id ===
+          editingCategory
+      )
+
+    if (!category || !user) {
+      return
+    }
+
+    try {
+
+      await updateCategory({
+
+        id: category.id,
+
+        userId: user.id,
+
+        type: 'subcategory',
+
+        label:
+          editingValue,
+
+        value:
+          editingValue
+            .toLowerCase()
+            .replaceAll(
+              ' ',
+              '_'
+            ),
+      })
+
+      await reloadCategories()
+
+      toast.success(
+        'Subcategoria atualizada'
+      )
+
+    } catch (error) {
+
+      console.error(error)
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Erro ao atualizar subcategoria'
+      )
+    }
+
+    setEditingCategory(null)
+
+    setEditingValue('')
+  }}
+
+  onDelete={(category) => {
+
+  setDeletingCategory({
+    id: category.id,
+    label: category.label,
+  })
+}}
 />
 
 {deletingCategory && (
 
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+  <div
+    className="
+      fixed inset-0 z-50
+      flex items-center justify-center
+      bg-black/40
+      backdrop-blur-sm
+    "
+  >
 
-    <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+    <div
+      className="
+        w-full max-w-md
+        rounded-3xl
+        bg-white
+        p-6
+        shadow-2xl
+      "
+    >
 
-      <h3 className="text-xl font-semibold text-zinc-900">
+      <h3
+        className="
+          text-xl
+          font-semibold
+          text-zinc-900
+        "
+      >
         Remover categoria?
       </h3>
 
-      <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-
-        Essa ação removerá a categoria
-        da lista disponível.
-
+      <p
+        className="
+          mt-3
+          text-sm
+          leading-relaxed
+          text-zinc-500
+        "
+      >
+        Deseja remover a categoria abaixo?
       </p>
 
-      <div className="mt-6 flex justify-end gap-3">
+      <p
+        className="
+          mt-4
+          rounded-2xl
+          bg-zinc-100
+          px-4
+          py-3
+          text-sm
+          font-medium
+          text-zinc-800
+        "
+      >
+        {deletingCategory.label}
+      </p>
 
-        <button
-          onClick={() =>
-            setDeletingCategory(
-              null
-            )
-          }
-          className="rounded-2xl border border-zinc-200 px-4 py-2 font-medium text-zinc-700 transition hover:bg-zinc-100"
-        >
-          Cancelar
-        </button>
+      <div
+        className="
+          mt-6
+          flex
+          justify-end
+          gap-3
+        "
+      >
 
         <button
           onClick={() => {
-
-           setCategories(
-  (prev) =>
-    prev.filter(
-      (
-        category: CategoryItem
-      ) =>
-        category.value !==
-        deletingCategory
-    )
-)
-
-            toast.success(
-              'Categoria removida'
-            )
 
             setDeletingCategory(
               null
             )
           }}
-          className="rounded-2xl bg-red-600 px-4 py-2 font-medium text-white transition hover:bg-red-700"
+
+          className="
+            rounded-2xl
+            border
+            border-zinc-200
+            px-4
+            py-2
+            font-medium
+            text-zinc-700
+            transition
+            hover:bg-zinc-100
+          "
+        >
+          Cancelar
+        </button>
+
+        <button
+          onClick={async () => {
+
+            try {
+
+              await deleteCategory(
+                deletingCategory.id
+              )
+
+              await reloadCategories()
+
+              toast.success(
+                'Categoria removida'
+              )
+
+            } catch (error) {
+
+              console.error(error)
+
+              toast.error(
+                'Erro ao remover categoria'
+              )
+
+            } finally {
+
+              setDeletingCategory(
+                null
+              )
+            }
+          }}
+
+          className="
+            rounded-2xl
+            bg-red-600
+            px-4
+            py-2
+            font-medium
+            text-white
+            transition
+            hover:bg-red-700
+          "
         >
           Remover
         </button>
@@ -951,9 +1231,7 @@ onDelete={(category) => {
     </div>
 
   </div>
-
 )}
-
     </div>
   )
 }
