@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import {
+  useEffect,
+  useState,
+} from 'react'
 
 import { toast } from 'sonner'
 
@@ -7,12 +10,13 @@ import { useAuth } from '../../contexts/AuthContext'
 import {
   createTransaction,
 } from '../../services/transactions'
-
 import {
-  INCOME_CATEGORIES,
-  EXPENSE_CATEGORIES,
-  EXPENSE_SUBCATEGORIES,
-} from '../../lib/categories'
+  getCategories,
+  } from '../../services/categories'
+
+import type {
+  Category,
+} from '../../services/categories'
 
 
 function addMonths(
@@ -57,6 +61,11 @@ export function TransactionForm({
     useState(false)
 
   const [
+  categories,
+  setCategories,
+] = useState<Category[]>([])
+
+  const [
     incomeCategory,
     setIncomeCategory,
   ] = useState('salary')
@@ -87,6 +96,31 @@ const [
     secondaryCategory,
     setSecondaryCategory,
   ] = useState('alimentacao')
+
+  useEffect(() => {
+
+  async function loadCategories() {
+
+    try {
+
+      const data =
+        await getCategories()
+
+      setCategories(data)
+
+    } catch (error) {
+
+      console.error(error)
+
+      toast.error(
+        'Erro ao carregar categorias'
+      )
+    }
+  }
+
+  loadCategories()
+
+}, [])
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
@@ -239,6 +273,27 @@ if (
     }
   }
 
+const incomeCategories =
+  categories.filter(
+    (category) =>
+      category.type ===
+      'income'
+  )
+
+const expenseCategories =
+  categories.filter(
+    (category) =>
+      category.type ===
+      'expense'
+  )
+
+const subcategories =
+  categories.filter(
+    (category) =>
+      category.type ===
+      'subcategory'
+  )
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -346,7 +401,7 @@ if (
               }
               className="w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
             >
-              {INCOME_CATEGORIES.map(
+              {incomeCategories.map(
                 (category) => (
                   <option
                     key={
@@ -380,7 +435,7 @@ if (
                 }
                 className="w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                {EXPENSE_CATEGORIES.map(
+                {expenseCategories.map(
                   (category) => (
                     <option
                       key={
@@ -413,7 +468,7 @@ if (
                 }
                 className="w-full rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                {EXPENSE_SUBCATEGORIES.map(
+                {subcategories.map(
                   (category) => (
                     <option
                       key={
