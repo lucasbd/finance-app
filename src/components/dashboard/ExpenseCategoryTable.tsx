@@ -4,8 +4,34 @@ import {
 } from 'react'
 
 import {
+  X,
+} from 'lucide-react'
+
+import { toast }
+from 'sonner'
+
+import {
   getTransactions,
 } from '../../services/transactions'
+
+import {
+  getCategories,
+ } from '../../services/categories'
+
+import type {
+  Category,
+} from '../../services/categories'
+
+import {
+  getCategoryLimits,
+  upsertCategoryLimit,
+  deleteCategoryLimit,
+} from '../../services/categoryLimits'
+
+import type {
+  CategoryLimit,
+} from '../../services/categoryLimits'
+
 
 import {
   CATEGORY_LABEL,
@@ -49,11 +75,39 @@ export function ExpenseCategoryTable() {
     []
   )
 
+const [
+  categories,
+  setCategories,
+] = useState<Category[]>(
+  []
+)
+
+const [
+  categoryLimits,
+  setCategoryLimits,
+] = useState<
+  CategoryLimit[]
+>([])
+
+const [
+  editingLimit,
+  setEditingLimit,
+] = useState<string | null>(
+  null
+)
+
+const [
+  limitValue,
+  setLimitValue,
+] = useState('')
+
   const [viewMode, setViewMode] =
     useState<'all' | 'month'>(
       'month'
     )
 
+
+    
   const currentDate =
   new Date()
 
@@ -67,19 +121,35 @@ const [selectedMonth, setSelectedMonth] =
 
   useEffect(() => {
 
-    async function loadData() {
+  async function loadData() {
 
-      const data =
-        await getTransactions()
+    const transactionsData =
+      await getTransactions()
 
-      setTransactions(
-        data as Transaction[]
+    const categoriesData =
+      await getCategories()
+
+    const limitsData =
+      await getCategoryLimits(
+        selectedMonth
       )
-    }
 
-    loadData()
+    setTransactions(
+      transactionsData as Transaction[]
+    )
 
-  }, [])
+    setCategories(
+      categoriesData
+    )
+
+    setCategoryLimits(
+      limitsData
+    )
+  }
+
+  loadData()
+
+}, [selectedMonth])
 
   const availableMonths = [
     ...new Set(
@@ -285,19 +355,27 @@ const [selectedMonth, setSelectedMonth] =
 
       </div>
 
-      <table className="w-full">
+      <table className="w-full table-fixed">
 
         <thead>
 
           <tr className="border-b border-zinc-200 text-left text-sm text-zinc-500">
 
-            <th className="pb-3 font-medium">
-              Categoria
-            </th>
+            <th className="w-[45%] pb-3 font-medium">
+  Categoria
+</th>
 
-            <th className="pb-3 text-right font-medium">
-              Total gasto
-            </th>
+         <th className="w-[35%] pb-3 text-left font-medium">
+  Total gasto
+</th>
+
+            {viewMode === 'month' && (
+
+  <th className="pb-3 text-left font-medium">
+    Limite
+  </th>
+
+)}
 
           </tr>
 
@@ -305,14 +383,55 @@ const [selectedMonth, setSelectedMonth] =
 
         <tbody>
 
-          {rows.map((row) => (
+          {rows.map((row) => {
 
-            <tr
-              key={
-                row.category
-              }
-              className="border-b border-zinc-100"
-            >
+  const categoryData =
+    categories.find(
+      (category) =>
+        category.value ===
+        row.category
+    )
+
+const categoryLimit =
+  categoryLimits.find(
+    (limit) =>
+      limit.category_value ===
+      row.category
+  )
+
+const limit =
+  Number(
+    categoryLimit
+      ?.limit_amount || 0
+  )
+
+const progress =
+  limit > 0
+    ? Math.min(
+        (row.total / limit) *
+          100,
+        999
+      )
+    : 0
+
+    categories.find(
+      (category) =>
+        category.value ===
+        row.category
+    )
+
+  return (
+
+           <tr
+  key={
+    row.category
+  }
+  className={`border-b border-zinc-100 ${
+    progress >= 100
+      ? 'bg-red-50'
+      : ''
+  }`}
+>
 
               <td className="py-4 font-medium text-zinc-900">
 
@@ -323,16 +442,366 @@ const [selectedMonth, setSelectedMonth] =
 
               </td>
 
-              <td className="py-4 text-right font-semibold text-zinc-900">
+              <td className="py-4 align-top">
 
-                {formatBRL(
-                  row.total
-                )}
+  <div className="flex flex-col gap-2">
 
-              </td>
+    <p className="font-semibold text-zinc-900">
+
+      {formatBRL(
+        row.total
+      )}
+
+    </p>
+
+{viewMode === 'month' &&
+ limit > 0 ? (
+
+      <div className="w-full max-w-sm">
+
+        <div
+          className="
+            h-2.5
+            overflow-hidden
+            rounded-full
+            bg-zinc-200
+          "
+        >
+
+          <div
+            className={`h-full rounded-full transition-all ${
+              progress >= 100
+                ? 'bg-red-500'
+                : progress >= 70
+                ? 'bg-yellow-500'
+                : 'bg-green-500'
+            }`}
+
+            style={{
+              width: `${Math.min(
+                progress,
+                100
+              )}%`,
+            }}
+          />
+
+        </div>
+
+        <p
+          className={`mt-1 text-xs font-medium ${
+            progress >= 100
+              ? 'text-red-600'
+              : progress >= 70
+              ? 'text-yellow-600'
+              : 'text-zinc-500'
+          }`}
+        >
+
+          {formatBRL(
+            row.total
+          )}{' '}
+          /{' '}
+          {formatBRL(limit)}
+          {' • '}
+          {progress.toFixed(
+            0
+          )}
+          %
+
+          {progress >= 100 &&
+            ' • estourou'}
+
+        </p>
+
+      </div>
+
+) : (
+
+  viewMode === 'month' && (
+
+    <p className="text-xs text-zinc-400">
+      Sem limite definido
+    </p>
+
+  )
+
+)}
+
+  </div>
+
+</td>
+
+{viewMode === 'month' && (
+              <td className="py-4 text-left">
+
+  {editingLimit ===
+  categoryData?.id ? (
+
+    <div className="flex gap-2">
+
+      <input
+        type="number"
+        min="1"
+
+        value={limitValue}
+
+        onChange={(e) =>
+          setLimitValue(
+            e.target.value
+          )
+        }
+
+        className="
+          h-10
+          w-28
+          rounded-xl
+          border
+          border-zinc-200
+          px-3
+          text-sm
+          outline-none
+        "
+      />
+
+      <button
+        onClick={async () => {
+
+         const parsedValue =
+  Number(limitValue)
+
+if (
+  limitValue.trim() === '' ||
+  Number.isNaN(
+    parsedValue
+  ) ||
+  parsedValue <= 0
+) {
+
+  toast.error(
+    'O limite deve ser maior que 1'
+  )
+
+  return
+}
+
+          if (!categoryData) {
+            return
+          }
+
+          try {
+
+           await upsertCategoryLimit({
+
+  user_id:
+    categoryData.user_id,
+
+  category_value:
+    row.category,
+
+  month:
+    selectedMonth,
+
+  limit_amount:
+  parsedValue,
+})
+
+            const updatedLimits =
+  await getCategoryLimits(
+    selectedMonth
+  )
+
+setCategoryLimits(
+  updatedLimits
+)
+
+            setEditingLimit(
+              null
+            )
+
+            setLimitValue('')
+
+          } catch (error) {
+
+            console.error(error)
+          }
+        }}
+
+        className="
+          rounded-xl
+          bg-zinc-900
+          px-3
+          text-sm
+          font-medium
+          text-white
+        "
+      >
+        Salvar
+      </button>
+
+<button
+  onClick={() => {
+
+    setEditingLimit(
+      null
+    )
+
+    setLimitValue('')
+  }}
+
+  className="
+    rounded-xl
+    border
+    border-zinc-200
+    px-3
+    text-sm
+    font-medium
+    text-zinc-600
+    transition
+    hover:bg-zinc-100
+  "
+>
+  Cancelar
+</button>
+    </div>
+
+  ) : (
+
+    <div className="flex">
+      
+{categoryLimit ? (
+
+       <button
+  onClick={() => {
+
+    if (!categoryData) {
+      return
+    }
+
+    setEditingLimit(
+      categoryData.id
+    )
+
+    setLimitValue(
+      String(
+        categoryLimit.limit_amount
+      )
+    )
+  }}
+
+  className="
+    rounded-2xl
+    border
+    border-zinc-200
+    bg-zinc-50
+    px-4
+    py-2
+    text-sm
+    font-medium
+    shadow-sm
+    transition
+    hover:bg-zinc-100
+  "
+>
+
+  <div className="flex items-center gap-2">
+
+    <span>
+
+      {formatBRL(
+        Number(
+          categoryLimit.limit_amount
+        )
+      )}
+
+    </span>
+
+    <div
+      onClick={async (
+        event
+      ) => {
+
+        event.stopPropagation()
+
+        try {
+
+          await deleteCategoryLimit(
+            categoryLimit.id
+          )
+
+          const updatedLimits =
+            await getCategoryLimits(
+              selectedMonth
+            )
+
+          setCategoryLimits(
+            updatedLimits
+          )
+
+        } catch (error) {
+
+          console.error(error)
+        }
+      }}
+
+      className="
+        rounded-full
+        p-0.5
+        transition
+        hover:bg-zinc-200
+      "
+    >
+
+      <X className="h-3 w-3" />
+
+    </div>
+
+  </div>
+
+</button>
+
+      ) : (
+
+        <button
+          onClick={() => {
+
+            if (!categoryData) {
+              return
+            }
+
+            setEditingLimit(
+              categoryData.id
+            )
+          }}
+
+          className="
+            rounded-xl
+border
+border-zinc-200
+bg-white
+px-3
+py-1.5
+            text-sm
+            font-medium
+            shadow-sm
+            transition
+            hover:bg-zinc-100
+          "
+        >
+          Definir limite
+        </button>
+
+      )}
+
+    </div>
+  )}
+
+</td>
+
+)}
 
             </tr>
-          ))}
+            )
+})}
 
         </tbody>
 

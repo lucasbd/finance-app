@@ -23,6 +23,10 @@ export type Category = {
   label: string
 
   active: boolean
+
+  monthly_limit:
+    number | null
+
 }
 
 export async function
@@ -388,6 +392,37 @@ deleteCategory(
 
     .update({
       active: false,
+    })
+
+    .eq(
+      'id',
+      id
+    )
+
+  if (error) {
+    throw error
+  }
+}
+
+export async function
+updateCategoryLimit({
+  id,
+  monthly_limit,
+}: {
+  id: string
+
+  monthly_limit:
+    number | null
+}) {
+
+  const {
+    error,
+  } = await supabase
+
+    .from('categories')
+
+    .update({
+      monthly_limit,
     })
 
     .eq(
