@@ -46,13 +46,15 @@ export function TransactionList({
     useState<Transaction[]>([])
 
 function formatDate(
-  iso: string
+  date: string
 ) {
-  return new Date(
-    iso
-  ).toLocaleDateString(
-    'pt-BR'
-  )
+  const [
+    year,
+    month,
+    day,
+  ] = date.split('-')
+
+  return `${day}/${month}/${year}`
 }
 
 const [filter, setFilter] =
