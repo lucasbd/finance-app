@@ -122,8 +122,7 @@ seedDefaultCategories(
     onConflict:
   'user_id,type,value'
 
-    ignoreDuplicates:
-      true,
+  
   }
 )
 
