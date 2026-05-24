@@ -12,9 +12,8 @@ import {
 } from '../../services/transactions'
 
 import {
-  CATEGORY_LABEL,
-  PRIMARY_LABEL,
-} from '../../lib/categories'
+  getCategories,
+} from '../../services/categories'
 
 type Transaction = {
   id: string
@@ -72,6 +71,9 @@ const [viewMode, setViewMode] =
 const [selectedMonth, setSelectedMonth] =
   useState('')
 
+const [categories, setCategories] =
+  useState<any[]>([])
+
   async function loadTransactions() {
     try {
       const data =
@@ -84,6 +86,21 @@ const [selectedMonth, setSelectedMonth] =
       console.error(error)
     }
   }
+
+useEffect(() => {
+  async function loadCategories() {
+    try {
+      const data =
+        await getCategories()
+
+      setCategories(data)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  loadCategories()
+}, [])
 
   async function handleDelete(
     id: string
@@ -131,6 +148,20 @@ useEffect(() => {
   availableMonths,
   selectedMonth,
 ])
+
+function getCategoryLabel(
+  value: string
+) {
+  const category =
+    categories.find(
+      (item) =>
+        item.value === value
+    )
+
+  return (
+    category?.label || value
+  )
+}
 
 const filteredTransactions =
   transactions.filter(
@@ -327,18 +358,18 @@ const filteredTransactions =
                   <p className="text-sm text-zinc-500">
   {transaction.type ===
   'income'
-    ? `${CATEGORY_LABEL[
-        transaction.category as keyof typeof CATEGORY_LABEL
-      ]} · ${formatDate(
+    ? `${getCategoryLabel(
+        transaction.category
+      )} · ${formatDate(
         transaction.transaction_date
       )}`
-    : `${PRIMARY_LABEL[
-        transaction.category as keyof typeof PRIMARY_LABEL
-      ]} · ${
+    : `${getCategoryLabel(
+        transaction.category
+      )}${
         transaction.subcategory
-          ? CATEGORY_LABEL[
-              transaction.subcategory as keyof typeof CATEGORY_LABEL
-            ]
+          ? ` · ${getCategoryLabel(
+              transaction.subcategory
+            )}`
           : ''
       } · ${formatDate(
         transaction.transaction_date
