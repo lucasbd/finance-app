@@ -166,6 +166,11 @@ createCategory({
       value
     )
 
+.eq(
+  'type',
+  type
+)
+
     .maybeSingle()
 
   /*
@@ -305,6 +310,11 @@ updateCategory({
       'value',
       value
     )
+
+.eq(
+  'type',
+  type
+)
 
     .maybeSingle()
 
