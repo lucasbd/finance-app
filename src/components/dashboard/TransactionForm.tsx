@@ -1,6 +1,7 @@
 import {
   useEffect,
   useState,
+  useRef,
 } from 'react'
 
 import { toast } from 'sonner'
@@ -92,6 +93,9 @@ const [
   installmentCount,
   setInstallmentCount,
 ] = useState('')
+
+const amountInputRef =
+  useRef<HTMLInputElement>(null)
 
   const [
     secondaryCategory,
@@ -256,7 +260,10 @@ if (
 
       setTitle('')
       setAmount('')
-
+      
+requestAnimationFrame(() => {
+  amountInputRef.current?.focus()
+})
       toast.success(
         type === 'income'
           ? 'Receita adicionada'
@@ -342,6 +349,7 @@ const subcategories =
     </label>
 
     <input
+    ref={amountInputRef}
       type="number"
       step="0.01"
       value={amount}
