@@ -2,42 +2,12 @@ export type TxType =
   | 'income'
   | 'expense'
 
-export type ExpenseCategory =
-  | 'essencial'
-  | 'estilo_vida'
-  | 'meta'
-  | 'imprevisto'
+export type CategoryItem = {
+  value: string
+  label: string
+}
 
-export type ExpenseSubcategory =
-  | 'alimentacao'
-  | 'assinaturas'
-  | 'beleza'
-  | 'doacoes'
-  | 'educacao'
-  | 'espiritualidade'
-  | 'hobbies'
-  | 'impostos'
-  | 'lazer'
-  | 'moradia'
-  | 'outros'
-  | 'presentes'
-  | 'reservas'
-  | 'saude'
-  | 'seguros'
-  | 'transporte'
-  | 'vestuario'
-  | 'viagens'
-
-export type IncomeCategory =
-  | 'salary'
-  | 'investment'
-  | 'other_income'
-
-export type Category =
-  | ExpenseCategory
-  | IncomeCategory
-
-export const INCOME_CATEGORIES = [
+export const INCOME_CATEGORIES: CategoryItem[] = [
   {
     value: 'salary',
     label: 'Salário',
@@ -54,132 +24,130 @@ export const INCOME_CATEGORIES = [
   },
 ]
 
-export const EXPENSE_CATEGORIES =
-  [
-    {
-      value: 'essencial',
-      label: 'Essencial',
-    },
+export const EXPENSE_CATEGORIES: CategoryItem[] = [
+  {
+    value: 'essencial',
+    label: 'Essencial',
+  },
 
-    {
-      value: 'estilo_vida',
-      label: 'Estilo de vida',
-    },
+  {
+    value: 'estilo_vida',
+    label: 'Estilo de vida',
+  },
 
-    {
-      value: 'meta',
-      label: 'Meta',
-    },
+  {
+    value: 'meta',
+    label: 'Meta',
+  },
 
-    {
-      value: 'imprevisto',
-      label: 'Imprevisto',
-    },
-  ]
+  {
+    value: 'imprevisto',
+    label: 'Imprevisto',
+  },
+]
 
-export const EXPENSE_SUBCATEGORIES =
-  [
-    {
-      value: 'alimentacao',
-      label: 'Alimentação',
-    },
+export const EXPENSE_SUBCATEGORIES: CategoryItem[] = [
+  {
+    value: 'alimentacao',
+    label: 'Alimentação',
+  },
 
-    {
-      value: 'assinaturas',
-      label: 'Assinaturas',
-    },
+  {
+    value: 'assinaturas',
+    label: 'Assinaturas',
+  },
 
-    {
-      value: 'beleza',
-      label: 'Beleza',
-    },
+  {
+    value: 'beleza',
+    label: 'Beleza',
+  },
 
-    {
-      value: 'doacoes',
-      label: 'Doações',
-    },
+  {
+    value: 'doacoes',
+    label: 'Doações',
+  },
 
-    {
-      value: 'educacao',
-      label: 'Educação',
-    },
+  {
+    value: 'educacao',
+    label: 'Educação',
+  },
 
-    {
-      value: 'espiritualidade',
-      label: 'Espiritualidade',
-    },
+  {
+    value: 'espiritualidade',
+    label: 'Espiritualidade',
+  },
 
-    {
-      value: 'hobbies',
-      label: 'Hobbies',
-    },
+  {
+    value: 'hobbies',
+    label: 'Hobbies',
+  },
 
-    {
-      value: 'impostos',
-      label: 'Impostos',
-    },
+  {
+    value: 'impostos',
+    label: 'Impostos',
+  },
 
-    {
-      value: 'lazer',
-      label: 'Lazer',
-    },
+  {
+    value: 'lazer',
+    label: 'Lazer',
+  },
 
-    {
-      value: 'moradia',
-      label: 'Moradia',
-    },
+  {
+    value: 'moradia',
+    label: 'Moradia',
+  },
 
-    {
-      value: 'outros',
-      label: 'Outros',
-    },
+  {
+    value: 'outros',
+    label: 'Outros',
+  },
 
-    {
-      value: 'presentes',
-      label: 'Presentes',
-    },
+  {
+    value: 'presentes',
+    label: 'Presentes',
+  },
 
-    {
-      value: 'reservas',
-      label: 'Reservas',
-    },
+  {
+    value: 'reservas',
+    label: 'Reservas',
+  },
 
-    {
-      value: 'saude',
-      label: 'Saúde',
-    },
+  {
+    value: 'saude',
+    label: 'Saúde',
+  },
 
-    {
-      value: 'seguros',
-      label: 'Seguros',
-    },
+  {
+    value: 'seguros',
+    label: 'Seguros',
+  },
 
-    {
-      value: 'transporte',
-      label: 'Transporte',
-    },
+  {
+    value: 'transporte',
+    label: 'Transporte',
+  },
 
-    {
-      value: 'vestuario',
-      label: 'Vestuário',
-    },
+  {
+    value: 'vestuario',
+    label: 'Vestuário',
+  },
 
-    {
-      value: 'viagens',
-      label: 'Viagens',
-    },
-  ]
+  {
+    value: 'viagens',
+    label: 'Viagens',
+  },
+]
 
 export const PRIMARY_LABEL =
   Object.fromEntries(
     EXPENSE_CATEGORIES.map(
-      (c) => [
-        c.value,
-        c.label,
+      (category) => [
+        category.value,
+        category.label,
       ]
     )
   ) as Record<
-    ExpenseCategory,
+    string,
     string
   >
 
@@ -188,9 +156,9 @@ export const CATEGORY_LABEL =
     [
       ...INCOME_CATEGORIES,
       ...EXPENSE_SUBCATEGORIES,
-    ].map((c) => [
-      c.value,
-      c.label,
+    ].map((category) => [
+      category.value,
+      category.label,
     ])
   ) as Record<
     string,
