@@ -32,9 +32,9 @@ function addMonths(
       months
   )
 
-  return date
-    .toISOString()
-    .split('T')[0]
+  return date.toLocaleDateString(
+  'en-CA'
+)
 }
 
 type Props = {
@@ -78,8 +78,9 @@ export function TransactionForm({
 const [transactionDate, setTransactionDate] =
   useState(
     new Date()
-      .toISOString()
-      .split('T')[0]
+      .toLocaleDateString(
+        'en-CA'
+      )
   )
 
   const [
