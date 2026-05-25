@@ -3,8 +3,7 @@ from 'react-router-dom'
 
 import {
   LayoutDashboard,
-  /*Wallet,*/
-  /*ChartColumn,*/
+  FileSpreadsheet,
   Settings,
   X,
 } from 'lucide-react'
@@ -68,31 +67,18 @@ export function Sidebar({
 
   Dashboard
 </Link>
-{/*
-          <button 
-          onClick={() => {
-    document
-      .getElementById('transacoes')
-      ?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      })
 
-    setOpen(false)
-  }}
-          className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
-            <Wallet size={20} />
+<Link
+  to="/reports"
+  onClick={() => setOpen(false)}
+  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
+>
+  <FileSpreadsheet size={20} />
 
-            Transações
-          </button>
+  Relatórios
+</Link>
 
-          <button className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100">
-            <ChartColumn size={20} />
-
-            Relatórios
-          </button>
-*/}
-         <Link
+<Link
   to="/settings"
   onClick={() => setOpen(false)}
   className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"

@@ -154,7 +154,7 @@ const availableMonths = [
   ),
 ].sort(
   (a, b) =>
-    Number(a) - Number(b)
+    Number(b) - Number(a)
 )
 
 const availableYears = [
@@ -190,6 +190,21 @@ useEffect(() => {
   availableYears,
   selectedYear,
 ])
+
+useEffect(() => {
+
+  if (
+    viewMode === 'month' &&
+    selectedMonth === 'all' &&
+    availableMonths.length > 0
+  ) {
+
+    setSelectedMonth(
+      availableMonths[0]
+    )
+  }
+
+}, [viewMode])
 
 function getCategoryLabel(
   value: string
@@ -244,6 +259,32 @@ const filteredTransactions =
     }
   )
 
+  const monthlyBalance =
+  filteredTransactions.reduce(
+    (total, transaction) => {
+
+      if (
+        transaction.type ===
+        'income'
+      ) {
+        return (
+          total +
+          Number(
+            transaction.amount
+          )
+        )
+      }
+
+      return (
+        total -
+        Number(
+          transaction.amount
+        )
+      )
+    },
+    0
+  )
+
 const displayedTransactions =
   viewMode === 'all'
     ? [...filteredTransactions]
@@ -261,6 +302,26 @@ const displayedTransactions =
       <div className="mb-6 flex items-center justify-between gap-4">
   <h2 className="text-2xl font-bold">
     Histórico
+    {
+  viewMode === 'month' && (
+    <p
+      className={`mt-1 text-sm font-semibold ${
+        monthlyBalance >= 0
+          ? 'text-violet-600'
+          : 'text-red-500'
+      }`}
+    >
+      Saldo mensal:{' '}
+      {monthlyBalance.toLocaleString(
+        'pt-BR',
+        {
+          style: 'currency',
+          currency: 'BRL',
+        }
+      )}
+    </p>
+  )
+}
   </h2>
 
 <div className="flex items-center gap-4">

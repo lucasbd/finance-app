@@ -142,10 +142,17 @@ const amountInputRef =
       return
     }
 
-    if (
-      !amount ||
-      Number(amount) <= 0
-    ) {
+    const normalizedAmount =
+  Number(
+    amount
+      .replace(/\./g, '')
+      .replace(',', '.')
+  )
+
+if (
+  !amount ||
+  normalizedAmount <= 0
+) {
       toast.error(
         'Informe um valor válido'
       )
@@ -156,8 +163,8 @@ const amountInputRef =
     try {
       setLoading(true)
 
-     const amountNumber =
-  Number(amount)
+const amountNumber =
+  normalizedAmount
 
 if (
   installment &&
@@ -349,13 +356,36 @@ const subcategories =
     </label>
 
     <input
-    ref={amountInputRef}
-      type="number"
-      step="0.01"
+  ref={amountInputRef}
+  inputMode="numeric"
+      type="text"
       value={amount}
-      onChange={(e) =>
-        setAmount(e.target.value)
+      onChange={(e) => {
+
+  const digits =
+    e.target.value.replace(
+      /\D/g,
+      ''
+    )
+
+  if (!digits) {
+    setAmount('')
+    return
+  }
+
+  const number =
+    Number(digits) / 100
+
+  setAmount(
+    number.toLocaleString(
+      'pt-BR',
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }
+    )
+  )
+}}
       className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
       placeholder="0,00"
     />

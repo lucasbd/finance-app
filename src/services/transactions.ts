@@ -42,7 +42,7 @@ export async function getTransactions() {
   const { data, error } = await supabase
     .from('transactions')
     .select('*')
-    .order('transaction_date', {
+    .order('created_at', {
       ascending: false,
     })
 

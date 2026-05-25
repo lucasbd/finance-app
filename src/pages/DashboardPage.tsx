@@ -61,32 +61,86 @@ export function DashboardPage() {
     setSelectedYear,
   ] = useState(new Date().getFullYear())
 
+  const [
+  analyticsViewMode,
+  setAnalyticsViewMode,
+] = useState<'all' | 'month'>(
+  'all'
+)
+
+const [
+  analyticsSelectedYear,
+  setAnalyticsSelectedYear,
+] = useState(
+  new Date().getFullYear()
+)
+
+const [
+  analyticsSelectedMonth,
+  setAnalyticsSelectedMonth,
+] = useState('')
+
   const {
-    data: monthlyData,
-    availableYears,
-  } = useMonthlyChart(
+  data: monthlyData,
+  availableYears:
+    availableChartYears,
+} = useMonthlyChart(
     refreshTrigger,
     selectedYear
   )
 
+
+
+const {
+  categories,
+  subcategories,
+  availableYears,
+  availableMonths,
+} = useExpenseCharts(
+  refreshTrigger,
+  analyticsViewMode,
+  analyticsSelectedYear,
+  analyticsSelectedMonth
+)
+
 useEffect(() => {
 
   if (
-    availableYears.length > 0 &&
-    !availableYears.includes(
+    availableChartYears.length > 0 &&
+    !availableChartYears.includes(
       selectedYear
     )
   ) {
 
     setSelectedYear(
-      availableYears[0]
+      availableChartYears[0]
     )
 
   }
 
 }, [
-  availableYears,
+  availableChartYears,
   selectedYear,
+])
+
+useEffect(() => {
+
+  if (
+    availableMonths.length > 0 &&
+    !availableMonths.includes(
+      analyticsSelectedMonth
+    )
+  ) {
+
+    setAnalyticsSelectedMonth(
+      availableMonths[0]
+    )
+
+  }
+
+}, [
+  availableMonths,
+  analyticsSelectedMonth,
 ])
 
   const {
@@ -94,13 +148,6 @@ useEffect(() => {
     expense,
     total,
   } = useDashboardSummary(
-    refreshTrigger
-  )
-
-  const {
-    categories,
-    subcategories,
-  } = useExpenseCharts(
     refreshTrigger
   )
 
@@ -157,16 +204,79 @@ useEffect(() => {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <ExpenseCategoryChart
-          title="Divisão 50/30/20"
-          data={categories}
-        />
+  title="Divisão 50/30/20"
+  data={categories}
+
+  viewMode={
+    analyticsViewMode
+  }
+
+  setViewMode={
+    setAnalyticsViewMode
+  }
+
+  selectedYear={
+    analyticsSelectedYear
+  }
+
+  setSelectedYear={
+    setAnalyticsSelectedYear
+  }
+
+  selectedMonth={
+    analyticsSelectedMonth
+  }
+
+  setSelectedMonth={
+    setAnalyticsSelectedMonth
+  }
+
+ availableYears={
+  availableChartYears
+}
+
+  availableMonths={
+    availableMonths
+  }
+/>
 
         <ExpenseCategoryChart
-          title="Despesas por Categoria"
-          data={subcategories}
-        />
-      </div>
+  title="Despesas por Categoria"
+  data={subcategories}
 
+  viewMode={
+    analyticsViewMode
+  }
+
+  setViewMode={
+    setAnalyticsViewMode
+  }
+
+  selectedYear={
+    analyticsSelectedYear
+  }
+
+  setSelectedYear={
+    setAnalyticsSelectedYear
+  }
+
+  selectedMonth={
+    analyticsSelectedMonth
+  }
+
+  setSelectedMonth={
+    setAnalyticsSelectedMonth
+  }
+
+  availableYears={
+    availableYears
+  }
+
+  availableMonths={
+    availableMonths
+  }
+/>
+</div>
       <div className="mt-8 min-w-0">
         <MonthlyChart
           data={monthlyData}

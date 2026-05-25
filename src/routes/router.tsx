@@ -14,6 +14,9 @@ from '../pages/ResetPasswordPage'
 import { SettingsPage }
 from '../pages/SettingsPage'
 
+import { ReportsPage }
+from '../pages/ReportsPage'
+
 function ProtectedRoute({
     children,
 }: {
@@ -64,4 +67,15 @@ export const router = createBrowserRouter([
     </ProtectedRoute>
   ),
 },
+
+{
+  path: '/reports',
+  element: (
+    <ProtectedRoute>
+      <ReportsPage />
+    </ProtectedRoute>
+  ),
+},
+
 ])
+
