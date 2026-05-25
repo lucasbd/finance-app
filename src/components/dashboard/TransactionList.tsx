@@ -327,9 +327,7 @@ const displayedTransactions =
       className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none transition focus:border-zinc-300"
     >
 
-      <option value="all">
-        Todos os meses
-      </option>
+     
 
       {availableMonths.map(
         (month) => {
