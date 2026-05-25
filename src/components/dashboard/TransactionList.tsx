@@ -68,8 +68,15 @@ const [viewMode, setViewMode] =
     'all'
   )
 
-const [selectedMonth, setSelectedMonth] =
-  useState('')
+const [
+  selectedYear,
+  setSelectedYear,
+] = useState('')
+
+const [
+  selectedMonth,
+  setSelectedMonth,
+] = useState('all')
 
 const [categories, setCategories] =
   useState<any[]>([])
@@ -118,35 +125,70 @@ onTransactionDeleted()
     loadTransactions()
  }, [refreshTrigger])
 
- const availableMonths = [
+const availableMonths = [
   ...new Set(
-    transactions.map(
-      (transaction) => {
-        const date =
-          new Date(
-            transaction.transaction_date
-          )
+    transactions
+      .filter(
+        (transaction) => {
 
-        return `${date.getFullYear()}-${String(
-          date.getMonth() + 1
-        ).padStart(2, '0')}`
-      }
-    )
+          if (
+            !transaction.transaction_date
+          ) {
+            return false
+          }
+
+         const year =
+  transaction.transaction_date
+    .split('-')[0]
+
+          return (
+            year === selectedYear
+          )
+        }
+      )
+      .map(
+        (transaction) =>
+          transaction.transaction_date
+            .split('-')[1]
+      )
   ),
-]
+].sort(
+  (a, b) =>
+    Number(a) - Number(b)
+)
+
+const availableYears = [
+  ...new Set(
+    transactions
+      .filter(
+        (transaction) =>
+          transaction.transaction_date
+      )
+      .map(
+        (transaction) =>
+          transaction.transaction_date
+            .split('-')[0]
+      )
+  ),
+].sort(
+  (a, b) =>
+    Number(b) - Number(a)
+)
 
 useEffect(() => {
+
   if (
-    availableMonths.length > 0 &&
-    !selectedMonth
+    availableYears.length > 0 &&
+    !selectedYear
   ) {
-    setSelectedMonth(
-      availableMonths[0]
+    setSelectedYear(
+      availableYears[0]
     )
   }
+
 }, [
-  availableMonths,
-  selectedMonth,
+  availableYears,
+  selectedYear,
 ])
 
 function getCategoryLabel(
@@ -166,6 +208,7 @@ function getCategoryLabel(
 const filteredTransactions =
   transactions.filter(
     (transaction) => {
+
       const matchesType =
         filter === 'all'
           ? true
@@ -178,23 +221,40 @@ const filteredTransactions =
         return matchesType
       }
 
-      const date =
-        new Date(
-          transaction.transaction_date
-        )
+      const [
+        year,
+        month,
+      ] =
+        transaction.transaction_date
+          .split('-')
 
-      const transactionMonth =
-        `${date.getFullYear()}-${String(
-          date.getMonth() + 1
-        ).padStart(2, '0')}`
+      const matchesYear =
+        year === selectedYear
+
+      const matchesMonth =
+        selectedMonth === 'all'
+          ? true
+          : month === selectedMonth
 
       return (
         matchesType &&
-        transactionMonth ===
-          selectedMonth
+        matchesYear &&
+        matchesMonth
       )
     }
   )
+
+const displayedTransactions =
+  viewMode === 'all'
+    ? [...filteredTransactions]
+        .sort(
+          (a, b) =>
+            b.transaction_date.localeCompare(
+              a.transaction_date
+            )
+        )
+        .slice(0, 10)
+    : filteredTransactions
 
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm">
@@ -232,7 +292,31 @@ const filteredTransactions =
     </button>
   </div>
 
-  {viewMode === 'month' && (
+ {viewMode === 'month' && (
+
+  <div className="flex gap-3">
+
+    <select
+      value={selectedYear}
+      onChange={(e) =>
+        setSelectedYear(
+          e.target.value
+        )
+      }
+      className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none transition focus:border-zinc-300"
+    >
+      {availableYears.map(
+        (year) => (
+          <option
+            key={year}
+            value={year}
+          >
+            {year}
+          </option>
+        )
+      )}
+    </select>
+
     <select
       value={selectedMonth}
       onChange={(e) =>
@@ -242,27 +326,24 @@ const filteredTransactions =
       }
       className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none transition focus:border-zinc-300"
     >
+
+      <option value="all">
+        Todos os meses
+      </option>
+
       {availableMonths.map(
         (month) => {
-          const [
-            year,
-            monthNumber,
-          ] = month.split('-')
 
           const formatted =
             new Date(
-              Number(year),
-              Number(
-                monthNumber
-              ) - 1
+              2000,
+              Number(month) - 1
             ).toLocaleDateString(
               'pt-BR',
               {
                 month: 'long',
-                year: 'numeric',
               }
             )
-            .replace(' de ', ' ')
 
           return (
             <option
@@ -274,8 +355,11 @@ const filteredTransactions =
           )
         }
       )}
+
     </select>
-  )}
+
+  </div>
+)}
 </div>
 
   <div className="flex rounded-2xl bg-zinc-100 p-1">
@@ -321,7 +405,7 @@ const filteredTransactions =
 </div>
 
       <div className="space-y-4">
-        {filteredTransactions.map(
+        {displayedTransactions.map(
           (transaction) => (
             <div
               key={transaction.id}
