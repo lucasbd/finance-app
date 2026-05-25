@@ -44,6 +44,8 @@ export function useMonthlyChart(
       const transactions =
         await getTransactions()
 
+
+
       const monthlyData =
         MONTHS.map(
           (month) => ({
@@ -54,65 +56,88 @@ export function useMonthlyChart(
         )
 
       transactions.forEach(
-        (transaction) => {
+  (transaction) => {
 
-          const date =
-            new Date(
-              transaction.transaction_date
-            )
+    if (
+      !transaction.transaction_date
+    ) {
+      return
+    }
 
-          const year =
-            date.getFullYear()
+    const [
+      year,
+      month,
+    ] = transaction.transaction_date
+      .split('-')
+      .map(Number)
 
-          if (
-            year !==
-            selectedYear
-          ) {
-            return
-          }
+    const transactionYear =
+      year
 
-          const monthIndex =
-            date.getMonth()
+    const monthIndex =
+      month - 1
 
-          if (
-            transaction.type ===
-            'income'
-          ) {
+    if (
+      transactionYear !==
+      selectedYear
+    ) {
+      return
+    }
 
-            monthlyData[
-              monthIndex
-            ].income +=
-              Number(
-                transaction.amount
-              )
+ 
 
-          } else {
+    if (
+      transaction.type ===
+      'income'
+    ) {
 
-            monthlyData[
-              monthIndex
-            ].expense +=
-              Number(
-                transaction.amount
-              )
+      monthlyData[
+        monthIndex
+      ].income +=
+        Number(
+          transaction.amount
+        )
 
-          }
-        }
-      )
+    } else {
+
+      monthlyData[
+        monthIndex
+      ].expense +=
+        Number(
+          transaction.amount
+        )
+
+    }
+
+  }
+)
 
       const years = [
-        ...new Set(
-          transactions.map(
-            (transaction) =>
-              new Date(
-                transaction.transaction_date
-              ).getFullYear()
+  ...new Set(
+    transactions
+      .filter(
+        (transaction) =>
+          transaction.transaction_date
+      )
+      .map(
+        (transaction) =>
+          Number(
+            transaction.transaction_date
+              .split('-')[0]
           )
-        ),
-      ].sort((a, b) => b - a)
+      )
+  ),
+].sort(
+  (a, b) => b - a
+)
 
-      setAvailableYears(years)
+      setAvailableYears(
+        years
+      )
 
-      setData(monthlyData)
+      setData(
+        monthlyData
+      )
     }
 
     loadData()

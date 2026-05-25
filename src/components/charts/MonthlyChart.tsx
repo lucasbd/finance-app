@@ -33,7 +33,8 @@ function formatBRL(
     {
       style: 'currency',
       currency: 'BRL',
-      maximumFractionDigits: 0,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }
   ).format(value)
 }
@@ -44,6 +45,8 @@ export function MonthlyChart({
   setSelectedYear,
 availableYears,
 }: Props) {
+
+
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
@@ -79,9 +82,12 @@ availableYears,
 
       </div>
 
-      <div className="h-[260px]">
+      
 
-        <ResponsiveContainer>
+        <ResponsiveContainer
+  width="100%"
+  height={260}
+>
           <BarChart data={data}>
 
             <CartesianGrid
@@ -92,10 +98,22 @@ availableYears,
             <XAxis dataKey="month" />
 
             <YAxis
-              tickFormatter={(value) =>
-                `${value / 1000}k`
-              }
-            />
+  tick={{
+    fontSize: 12,
+  }}
+
+  tickFormatter={(value) =>
+    new Intl.NumberFormat(
+      'pt-BR',
+      {
+        style: 'currency',
+      currency: 'BRL',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }
+    ).format(value)
+  }
+/>
 
             <Tooltip
               formatter={(value) =>
@@ -135,6 +153,6 @@ availableYears,
         </ResponsiveContainer>
 
       </div>
-    </div>
+    
   )
 }

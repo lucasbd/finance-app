@@ -93,26 +93,31 @@ export function useExpenseCharts(
   ).map(
     ([name, value]) => ({
       name:
-        PRIMARY_LABEL[
-          name as keyof typeof PRIMARY_LABEL
-        ],
+  PRIMARY_LABEL[
+    name as keyof typeof PRIMARY_LABEL
+  ] || name,
       value: Number(value),
     })
   )
 )
 
-      setSubcategories(
+ setSubcategories(
   Object.entries(
     groupedSubcategories
-  ).map(
-    ([name, value]) => ({
-      name:
-        CATEGORY_LABEL[
-          name as keyof typeof CATEGORY_LABEL
-        ],
-      value: Number(value),
-    })
   )
+    .map(
+      ([name, value]) => ({
+        name:
+          CATEGORY_LABEL[
+            name as keyof typeof CATEGORY_LABEL
+          ] || name,
+        value: Number(value),
+      })
+    )
+    .filter(
+      (item) =>
+        item.name
+    )
 )
     }
 

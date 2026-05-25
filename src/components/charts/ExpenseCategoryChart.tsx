@@ -109,9 +109,10 @@ export function ExpenseCategoryChart({
         {title}
       </h2>
 
-      <div className="mt-3 h-64">
-
-        <ResponsiveContainer>
+     <ResponsiveContainer
+  width="100%"
+  height={260}
+>
           <PieChart>
 
             <Pie
@@ -137,9 +138,7 @@ export function ExpenseCategoryChart({
                   index
                 ) => (
                   <Cell
-                    key={
-                      entry.name
-                    }
+                   key={`${entry.name}-${index}`}
                     fill={
                       COLORS[
                         index %
@@ -170,6 +169,6 @@ export function ExpenseCategoryChart({
         </ResponsiveContainer>
 
       </div>
-    </div>
+    
   )
 }

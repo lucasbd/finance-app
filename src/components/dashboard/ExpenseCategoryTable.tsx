@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 
 import { toast }
-from 'sonner'
+  from 'sonner'
 
 import {
   getTransactions,
@@ -16,7 +16,7 @@ import {
 
 import {
   getCategories,
- } from '../../services/categories'
+} from '../../services/categories'
 
 import type {
   Category,
@@ -75,31 +75,31 @@ export function ExpenseCategoryTable() {
     []
   )
 
-const [
-  categories,
-  setCategories,
-] = useState<Category[]>(
-  []
-)
+  const [
+    categories,
+    setCategories,
+  ] = useState<Category[]>(
+    []
+  )
 
-const [
-  categoryLimits,
-  setCategoryLimits,
-] = useState<
-  CategoryLimit[]
->([])
+  const [
+    categoryLimits,
+    setCategoryLimits,
+  ] = useState<
+    CategoryLimit[]
+  >([])
 
-const [
-  editingLimit,
-  setEditingLimit,
-] = useState<string | null>(
-  null
-)
+  const [
+    editingLimit,
+    setEditingLimit,
+  ] = useState<string | null>(
+    null
+  )
 
-const [
-  limitValue,
-  setLimitValue,
-] = useState('')
+  const [
+    limitValue,
+    setLimitValue,
+  ] = useState('')
 
   const [viewMode, setViewMode] =
     useState<'all' | 'month'>(
@@ -107,69 +107,88 @@ const [
     )
 
 
-    
-  const currentDate =
-  new Date()
 
-const currentMonth =
-  `${currentDate.getFullYear()}-${String(
-    currentDate.getMonth() + 1
-  ).padStart(2, '0')}`
+ const [
+  selectedMonth,
+  setSelectedMonth,
+] = useState('')
 
-const [selectedMonth, setSelectedMonth] =
-  useState(currentMonth)
+
+
 
   useEffect(() => {
 
-  async function loadData() {
+    async function loadData() {
 
-    const transactionsData =
-      await getTransactions()
+      const transactionsData =
+        await getTransactions()
 
-    const categoriesData =
-      await getCategories()
+      const categoriesData =
+        await getCategories()
 
-    const limitsData =
-      await getCategoryLimits(
-        selectedMonth
+      const limitsData =
+        await getCategoryLimits(
+          selectedMonth
+        )
+
+      setTransactions(
+        transactionsData as Transaction[]
       )
 
-    setTransactions(
-      transactionsData as Transaction[]
-    )
+      setCategories(
+        categoriesData
+      )
 
-    setCategories(
-      categoriesData
-    )
+      setCategoryLimits(
+        limitsData
+      )
+    }
 
-    setCategoryLimits(
-      limitsData
+    loadData()
+
+  }, [selectedMonth])
+
+const availableMonths = [
+  ...new Set(
+    transactions
+      .filter(
+        (transaction) =>
+          transaction.transaction_date
+      )
+      .map(
+        (transaction) => {
+
+          const [
+            year,
+            month,
+          ] = transaction.transaction_date
+            .split('-')
+
+          return `${year}-${month}`
+        }
+      )
+  ),
+].sort(
+  (a, b) =>
+    b.localeCompare(a)
+)
+
+useEffect(() => {
+
+  if (
+    availableMonths.length > 0 &&
+    !selectedMonth
+  ) {
+
+    setSelectedMonth(
+      availableMonths[0]
     )
   }
 
-  loadData()
-
-}, [selectedMonth])
-
-  const availableMonths = [
-    ...new Set(
-      transactions.map(
-        (transaction) => {
-
-          const date =
-            new Date(
-              transaction.transaction_date
-            )
-
-          return `${date.getFullYear()}-${String(
-            date.getMonth() + 1
-          ).padStart(2, '0')}`
-        }
-      )
-    ),
-  ]
-
- 
+}, [
+  availableMonths,
+  selectedMonth,
+])
 
   const filteredTransactions =
     transactions.filter(
@@ -188,20 +207,20 @@ const [selectedMonth, setSelectedMonth] =
           return true
         }
 
-        const date =
-          new Date(
-            transaction.transaction_date
-          )
+        const [
+          year,
+          month,
+        ] = transaction.transaction_date
+          .split('-')
 
         const transactionMonth =
-          `${date.getFullYear()}-${String(
-            date.getMonth() + 1
-          ).padStart(2, '0')}`
+          `${year}-${month}`
 
         return (
           transactionMonth ===
           selectedMonth
         )
+
       }
     )
 
@@ -263,12 +282,11 @@ const [selectedMonth, setSelectedMonth] =
                   'all'
                 )
               }
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-                viewMode ===
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${viewMode ===
                 'all'
-                  ? 'bg-white shadow'
-                  : 'text-zinc-500'
-              }`}
+                ? 'bg-white shadow'
+                : 'text-zinc-500'
+                }`}
             >
               Geral
             </button>
@@ -279,12 +297,11 @@ const [selectedMonth, setSelectedMonth] =
                   'month'
                 )
               }
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-                viewMode ===
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${viewMode ===
                 'month'
-                  ? 'bg-white shadow'
-                  : 'text-zinc-500'
-              }`}
+                ? 'bg-white shadow'
+                : 'text-zinc-500'
+                }`}
             >
               Por mês
             </button>
@@ -294,62 +311,62 @@ const [selectedMonth, setSelectedMonth] =
           {viewMode ===
             'month' && (
 
-            <select
-              value={
-                selectedMonth
-              }
-              onChange={(e) =>
-                setSelectedMonth(
-                  e.target.value
-                )
-              }
-              className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none"
-            >
-
-              {availableMonths.map(
-                (month) => {
-
-                  const [
-                    year,
-                    monthNumber,
-                  ] =
-                    month.split(
-                      '-'
-                    )
-
-                  const formatted =
-                    new Date(
-                      Number(
-                        year
-                      ),
-                      Number(
-                        monthNumber
-                      ) - 1
-                    ).toLocaleDateString(
-                      'pt-BR',
-                      {
-                        month:
-                          'long',
-                        year:
-                          'numeric',
-                      }
-                    )
-
-                  return (
-                    <option
-                      key={month}
-                      value={month}
-                    >
-                      {
-                        formatted
-                      }
-                    </option>
+              <select
+                value={
+                  selectedMonth
+                }
+                onChange={(e) =>
+                  setSelectedMonth(
+                    e.target.value
                   )
                 }
-              )}
+                className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none"
+              >
 
-            </select>
-          )}
+                {availableMonths.map(
+                  (month) => {
+
+                    const [
+                      year,
+                      monthNumber,
+                    ] =
+                      month.split(
+                        '-'
+                      )
+
+                    const formatted =
+                      new Date(
+                        Number(
+                          year
+                        ),
+                        Number(
+                          monthNumber
+                        ) - 1
+                      ).toLocaleDateString(
+                        'pt-BR',
+                        {
+                          month:
+                            'long',
+                          year:
+                            'numeric',
+                        }
+                      )
+
+                    return (
+                      <option
+                        key={month}
+                        value={month}
+                      >
+                        {
+                          formatted
+                        }
+                      </option>
+                    )
+                  }
+                )}
+
+              </select>
+            )}
 
         </div>
 
@@ -362,20 +379,20 @@ const [selectedMonth, setSelectedMonth] =
           <tr className="border-b border-zinc-200 text-left text-sm text-zinc-500">
 
             <th className="w-[45%] pb-3 font-medium">
-  Categoria
-</th>
+              Categoria
+            </th>
 
-         <th className="w-[35%] pb-3 text-left font-medium">
-  Total gasto
-</th>
+            <th className="w-[35%] pb-3 text-left font-medium">
+              Total gasto
+            </th>
 
             {viewMode === 'month' && (
 
-  <th className="pb-3 text-left font-medium">
-    Limite
-  </th>
+              <th className="pb-3 text-left font-medium">
+                Limite
+              </th>
 
-)}
+            )}
 
           </tr>
 
@@ -385,173 +402,170 @@ const [selectedMonth, setSelectedMonth] =
 
           {rows.map((row) => {
 
-  const categoryData =
-    categories.find(
-      (category) =>
-        category.value ===
-        row.category
-    )
+            const categoryData =
+              categories.find(
+                (category) =>
+                  category.value ===
+                  row.category
+              )
 
-const categoryLimit =
-  categoryLimits.find(
-    (limit) =>
-      limit.category_value ===
-      row.category
-  )
+            const categoryLimit =
+              categoryLimits.find(
+                (limit) =>
+                  limit.category_value ===
+                  row.category
+              )
 
-const limit =
-  Number(
-    categoryLimit
-      ?.limit_amount || 0
-  )
+            const limit =
+              Number(
+                categoryLimit
+                  ?.limit_amount || 0
+              )
 
-const progress =
-  limit > 0
-    ? Math.min(
-        (row.total / limit) *
-          100,
-        999
-      )
-    : 0
+            const progress =
+              limit > 0
+                ? Math.min(
+                  (row.total / limit) *
+                  100,
+                  999
+                )
+                : 0
 
-    categories.find(
-      (category) =>
-        category.value ===
-        row.category
-    )
+            categories.find(
+              (category) =>
+                category.value ===
+                row.category
+            )
 
-  return (
+            return (
 
-           <tr
-  key={
-    row.category
-  }
-  className={`border-b border-zinc-100 ${
-    progress >= 100
-      ? 'bg-red-50'
-      : ''
-  }`}
->
+              <tr
+                key={
+                  row.category
+                }
+                className={`border-b border-zinc-100 ${progress >= 100
+                  ? 'bg-red-50'
+                  : ''
+                  }`}
+              >
 
-              <td className="py-4 font-medium text-zinc-900">
+                <td className="py-4 font-medium text-zinc-900">
 
-                {CATEGORY_LABEL[
-                  row.category as keyof typeof CATEGORY_LABEL
-                ] ??
-                  row.category}
+                  {CATEGORY_LABEL[
+                    row.category as keyof typeof CATEGORY_LABEL
+                  ] ??
+                    row.category}
 
-              </td>
+                </td>
 
-              <td className="py-4 align-top">
+                <td className="py-4 align-top">
 
-  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2">
 
-    <p className="font-semibold text-zinc-900">
+                    <p className="font-semibold text-zinc-900">
 
-      {formatBRL(
-        row.total
-      )}
+                      {formatBRL(
+                        row.total
+                      )}
 
-    </p>
+                    </p>
 
-{viewMode === 'month' &&
- limit > 0 ? (
+                    {viewMode === 'month' &&
+                      limit > 0 ? (
 
-      <div className="w-full max-w-sm">
+                      <div className="w-full max-w-sm">
 
-        <div
-          className="
+                        <div
+                          className="
             h-2.5
             overflow-hidden
             rounded-full
             bg-zinc-200
           "
-        >
+                        >
 
-          <div
-            className={`h-full rounded-full transition-all ${
-              progress >= 100
-                ? 'bg-red-500'
-                : progress >= 70
-                ? 'bg-yellow-500'
-                : 'bg-green-500'
-            }`}
+                          <div
+                            className={`h-full rounded-full transition-all ${progress >= 100
+                              ? 'bg-red-500'
+                              : progress >= 70
+                                ? 'bg-yellow-500'
+                                : 'bg-green-500'
+                              }`}
 
-            style={{
-              width: `${Math.min(
-                progress,
-                100
-              )}%`,
-            }}
-          />
+                            style={{
+                              width: `${Math.min(
+                                progress,
+                                100
+                              )}%`,
+                            }}
+                          />
 
-        </div>
+                        </div>
 
-        <p
-          className={`mt-1 text-xs font-medium ${
-            progress >= 100
-              ? 'text-red-600'
-              : progress >= 70
-              ? 'text-yellow-600'
-              : 'text-zinc-500'
-          }`}
-        >
+                        <p
+                          className={`mt-1 text-xs font-medium ${progress >= 100
+                            ? 'text-red-600'
+                            : progress >= 70
+                              ? 'text-yellow-600'
+                              : 'text-zinc-500'
+                            }`}
+                        >
 
-          {formatBRL(
-            row.total
-          )}{' '}
-          /{' '}
-          {formatBRL(limit)}
-          {' • '}
-          {progress.toFixed(
-            0
-          )}
-          %
+                          {formatBRL(
+                            row.total
+                          )}{' '}
+                          /{' '}
+                          {formatBRL(limit)}
+                          {' • '}
+                          {progress.toFixed(
+                            0
+                          )}
+                          %
 
-          {progress >= 100 &&
-            ' • estourou'}
+                          {progress >= 100 &&
+                            ' • estourou'}
 
-        </p>
+                        </p>
 
-      </div>
+                      </div>
 
-) : (
+                    ) : (
 
-  viewMode === 'month' && (
+                      viewMode === 'month' && (
 
-    <p className="text-xs text-zinc-400">
-      Sem limite definido
-    </p>
+                        <p className="text-xs text-zinc-400">
+                          Sem limite definido
+                        </p>
 
-  )
+                      )
 
-)}
+                    )}
 
-  </div>
+                  </div>
 
-</td>
+                </td>
 
-{viewMode === 'month' && (
-              <td className="py-4 text-left">
+                {viewMode === 'month' && (
+                  <td className="py-4 text-left">
 
-  {editingLimit ===
-  categoryData?.id ? (
+                    {editingLimit ===
+                      categoryData?.id ? (
 
-    <div className="flex gap-2">
+                      <div className="flex gap-2">
 
-      <input
-        type="number"
-        min="1"
+                        <input
+                          type="number"
+                          min="1"
 
-        value={limitValue}
+                          value={limitValue}
 
-        onChange={(e) =>
-          setLimitValue(
-            e.target.value
-          )
-        }
+                          onChange={(e) =>
+                            setLimitValue(
+                              e.target.value
+                            )
+                          }
 
-        className="
+                          className="
           h-10
           w-28
           rounded-xl
@@ -561,72 +575,72 @@ const progress =
           text-sm
           outline-none
         "
-      />
+                        />
 
-      <button
-        onClick={async () => {
+                        <button
+                          onClick={async () => {
 
-         const parsedValue =
-  Number(limitValue)
+                            const parsedValue =
+                              Number(limitValue)
 
-if (
-  limitValue.trim() === '' ||
-  Number.isNaN(
-    parsedValue
-  ) ||
-  parsedValue <= 0
-) {
+                            if (
+                              limitValue.trim() === '' ||
+                              Number.isNaN(
+                                parsedValue
+                              ) ||
+                              parsedValue <= 0
+                            ) {
 
-  toast.error(
-    'O limite deve ser maior que 1'
-  )
+                              toast.error(
+                                'O limite deve ser maior que 1'
+                              )
 
-  return
-}
+                              return
+                            }
 
-          if (!categoryData) {
-            return
-          }
+                            if (!categoryData) {
+                              return
+                            }
 
-          try {
+                            try {
 
-           await upsertCategoryLimit({
+                              await upsertCategoryLimit({
 
-  user_id:
-    categoryData.user_id,
+                                user_id:
+                                  categoryData.user_id,
 
-  category_value:
-    row.category,
+                                category_value:
+                                  row.category,
 
-  month:
-    selectedMonth,
+                                month:
+                                  selectedMonth,
 
-  limit_amount:
-  parsedValue,
-})
+                                limit_amount:
+                                  parsedValue,
+                              })
 
-            const updatedLimits =
-  await getCategoryLimits(
-    selectedMonth
-  )
+                              const updatedLimits =
+                                await getCategoryLimits(
+                                  selectedMonth
+                                )
 
-setCategoryLimits(
-  updatedLimits
-)
+                              setCategoryLimits(
+                                updatedLimits
+                              )
 
-            setEditingLimit(
-              null
-            )
+                              setEditingLimit(
+                                null
+                              )
 
-            setLimitValue('')
+                              setLimitValue('')
 
-          } catch (error) {
+                            } catch (error) {
 
-            console.error(error)
-          }
-        }}
+                              console.error(error)
+                            }
+                          }}
 
-        className="
+                          className="
           rounded-xl
           bg-zinc-900
           px-3
@@ -634,21 +648,21 @@ setCategoryLimits(
           font-medium
           text-white
         "
-      >
-        Salvar
-      </button>
+                        >
+                          Salvar
+                        </button>
 
-<button
-  onClick={() => {
+                        <button
+                          onClick={() => {
 
-    setEditingLimit(
-      null
-    )
+                            setEditingLimit(
+                              null
+                            )
 
-    setLimitValue('')
-  }}
+                            setLimitValue('')
+                          }}
 
-  className="
+                          className="
     rounded-xl
     border
     border-zinc-200
@@ -659,36 +673,36 @@ setCategoryLimits(
     transition
     hover:bg-zinc-100
   "
->
-  Cancelar
-</button>
-    </div>
+                        >
+                          Cancelar
+                        </button>
+                      </div>
 
-  ) : (
+                    ) : (
 
-    <div className="flex">
-      
-{categoryLimit ? (
+                      <div className="flex">
 
-       <button
-  onClick={() => {
+                        {categoryLimit ? (
 
-    if (!categoryData) {
-      return
-    }
+                          <button
+                            onClick={() => {
 
-    setEditingLimit(
-      categoryData.id
-    )
+                              if (!categoryData) {
+                                return
+                              }
 
-    setLimitValue(
-      String(
-        categoryLimit.limit_amount
-      )
-    )
-  }}
+                              setEditingLimit(
+                                categoryData.id
+                              )
 
-  className="
+                              setLimitValue(
+                                String(
+                                  categoryLimit.limit_amount
+                                )
+                              )
+                            }}
+
+                            className="
     rounded-2xl
     border
     border-zinc-200
@@ -701,79 +715,79 @@ setCategoryLimits(
     transition
     hover:bg-zinc-100
   "
->
+                          >
 
-  <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
 
-    <span>
+                              <span>
 
-      {formatBRL(
-        Number(
-          categoryLimit.limit_amount
-        )
-      )}
+                                {formatBRL(
+                                  Number(
+                                    categoryLimit.limit_amount
+                                  )
+                                )}
 
-    </span>
+                              </span>
 
-    <div
-      onClick={async (
-        event
-      ) => {
+                              <div
+                                onClick={async (
+                                  event
+                                ) => {
 
-        event.stopPropagation()
+                                  event.stopPropagation()
 
-        try {
+                                  try {
 
-          await deleteCategoryLimit(
-            categoryLimit.id
-          )
+                                    await deleteCategoryLimit(
+                                      categoryLimit.id
+                                    )
 
-          const updatedLimits =
-            await getCategoryLimits(
-              selectedMonth
-            )
+                                    const updatedLimits =
+                                      await getCategoryLimits(
+                                        selectedMonth
+                                      )
 
-          setCategoryLimits(
-            updatedLimits
-          )
+                                    setCategoryLimits(
+                                      updatedLimits
+                                    )
 
-        } catch (error) {
+                                  } catch (error) {
 
-          console.error(error)
-        }
-      }}
+                                    console.error(error)
+                                  }
+                                }}
 
-      className="
+                                className="
         rounded-full
         p-0.5
         transition
         hover:bg-zinc-200
       "
-    >
+                              >
 
-      <X className="h-3 w-3" />
+                                <X className="h-3 w-3" />
 
-    </div>
+                              </div>
 
-  </div>
+                            </div>
 
-</button>
+                          </button>
 
-      ) : (
+                        ) : (
 
-        <button
-          onClick={() => {
+                          <button
+                            onClick={() => {
 
-            if (!categoryData) {
-              return
-            }
+                              if (!categoryData) {
+                                return
+                              }
 
-            setEditingLimit(
-              categoryData.id
-            )
-          }}
+                              setEditingLimit(
+                                categoryData.id
+                              )
+                            }}
 
-          className="
+                            className="
             rounded-xl
 border
 border-zinc-200
@@ -786,22 +800,22 @@ py-1.5
             transition
             hover:bg-zinc-100
           "
-        >
-          Definir limite
-        </button>
+                          >
+                            Definir limite
+                          </button>
 
-      )}
+                        )}
 
-    </div>
-  )}
+                      </div>
+                    )}
 
-</td>
+                  </td>
 
-)}
+                )}
 
-            </tr>
+              </tr>
             )
-})}
+          })}
 
         </tbody>
 

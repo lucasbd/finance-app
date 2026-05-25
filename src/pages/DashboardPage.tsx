@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import {
+  useState,
+  useEffect,
+} from 'react'
 
 import {
   Wallet,
@@ -65,6 +68,26 @@ export function DashboardPage() {
     refreshTrigger,
     selectedYear
   )
+
+useEffect(() => {
+
+  if (
+    availableYears.length > 0 &&
+    !availableYears.includes(
+      selectedYear
+    )
+  ) {
+
+    setSelectedYear(
+      availableYears[0]
+    )
+
+  }
+
+}, [
+  availableYears,
+  selectedYear,
+])
 
   const {
     income,
@@ -144,7 +167,7 @@ export function DashboardPage() {
         />
       </div>
 
-      <div className="mt-8">
+      <div className="mt-8 min-w-0">
         <MonthlyChart
           data={monthlyData}
           selectedYear={
@@ -159,7 +182,7 @@ export function DashboardPage() {
         />
       </div>
 
-      <div className="mt-8">
+      <div className="mt-8 min-w-0">
         <ExpenseCategoryTable />
       </div>
 
