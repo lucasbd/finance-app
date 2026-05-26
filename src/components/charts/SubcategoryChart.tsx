@@ -209,10 +209,7 @@ useEffect(() => {
 
   if (
     viewMode === 'month' &&
-    availableMonths.length > 0 &&
-    !availableMonths.includes(
-      selectedMonth
-    )
+    availableMonths.length > 0
   ) {
 
     setSelectedMonth(
@@ -224,7 +221,6 @@ useEffect(() => {
 }, [
   viewMode,
   availableMonths,
-  selectedMonth,
 ])
 
  const filteredTransactions =
