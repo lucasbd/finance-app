@@ -352,11 +352,15 @@ const finalData =
 
         <select
           value={selectedYear}
-          onChange={(e) =>
-            setSelectedYear(
-              e.target.value
-            )
-          }
+          onChange={(e) => {
+
+  setSelectedYear(
+    e.target.value
+  )
+
+  setSelectedMonth('')
+
+}}
           className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none"
         >
           {availableYears.map(
