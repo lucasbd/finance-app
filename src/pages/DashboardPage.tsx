@@ -19,9 +19,9 @@ import { TransactionList } from '../components/dashboard/TransactionList'
 
 import { ExpenseCategoryChart } from '../components/charts/ExpenseCategoryChart'
 
-import { useDashboardSummary } from '../hooks/useDashboardSummary'
+import { SubcategoryChart } from '../components/charts/SubcategoryChart'
 
-import { useExpenseCharts } from '../hooks/useExpenseCharts'
+import { useDashboardSummary } from '../hooks/useDashboardSummary'
 
 import { MonthlyChart }
   from '../components/charts/MonthlyChart'
@@ -31,6 +31,10 @@ import { useMonthlyChart }
 
 import { ExpenseCategoryTable }
   from '../components/dashboard/ExpenseCategoryTable'
+
+import {
+  getTransactions,
+} from '../services/transactions'
 
 function formatBRL(
   value: number
@@ -52,6 +56,11 @@ export function DashboardPage() {
   ] = useState(0)
 
   const [
+  transactions,
+  setTransactions,
+] = useState<any[]>([])
+
+  const [
     showValues,
     setShowValues,
   ] = useState(false)
@@ -69,15 +78,6 @@ export function DashboardPage() {
     refreshTrigger,
     selectedYear
   )
-
-
-
-const {
-  categories,
-  subcategories,
-} = useExpenseCharts(
-  refreshTrigger
-)
 
 useEffect(() => {
 
@@ -107,7 +107,22 @@ useEffect(() => {
     refreshTrigger
   )
 
+useEffect(() => {
 
+  async function loadTransactions() {
+
+    const data =
+      await getTransactions()
+
+    setTransactions(
+      data || []
+    )
+
+  }
+
+  loadTransactions()
+
+}, [refreshTrigger])
 
   function handleRefresh() {
     setRefreshTrigger(
@@ -161,12 +176,12 @@ useEffect(() => {
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
        <ExpenseCategoryChart
   title="Divisão 50/30/20"
-  data={categories}
+  transactions={transactions}
 />
 
-       <ExpenseCategoryChart
+       <SubcategoryChart
   title="Despesas por Categoria"
-  data={subcategories}
+  transactions={transactions}
 />
 </div>
       <div className="mt-8 min-w-0">

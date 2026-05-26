@@ -1,4 +1,9 @@
 import {
+  useEffect,
+  useState,
+} from 'react'
+
+import {
   PieChart,
   Pie,
   Cell,
@@ -7,13 +12,16 @@ import {
   Legend,
 } from 'recharts'
 
+type Transaction = {
+  type: string
+  amount: number
+  category: string
+  transaction_date: string
+}
+
 type Props = {
   title: string
-
-  data: {
-    name: string
-    value: number
-  }[]
+  transactions: Transaction[]
 }
 
 const COLORS = [
@@ -87,31 +95,331 @@ function CustomTooltip({
 
 export function ExpenseCategoryChart({
   title,
-  data,
+  transactions,
 }: Props) {
 
-  const total = data.reduce(
+  const [
+  viewMode,
+  setViewMode,
+] = useState<
+  'all' | 'month'
+>('all')
+
+const currentDate =
+  new Date()
+
+const [
+  selectedYear,
+  setSelectedYear,
+] = useState('')
+
+const [
+  selectedMonth,
+  setSelectedMonth,
+] = useState(
+  String(
+    currentDate.getMonth() + 1
+  ).padStart(2, '0')
+)
+
+const availableYears = [
+  ...new Set(
+    transactions
+      .filter(
+        (transaction) =>
+          transaction.transaction_date
+      )
+      .map(
+        (transaction) =>
+          transaction.transaction_date
+            .split('-')[0]
+      )
+  ),
+].sort(
+  (a, b) =>
+    Number(b) -
+    Number(a)
+)
+
+useEffect(() => {
+
+  if (
+    availableYears.length > 0 &&
+    !selectedYear
+  ) {
+
+    setSelectedYear(
+      availableYears[0]
+    )
+
+  }
+
+}, [
+  availableYears,
+  selectedYear,
+])
+
+const availableMonths = [
+  ...new Set(
+    transactions
+  .filter(
+    (transaction) => {
+
+      if (
+        transaction.type !==
+        'expense'
+      ) {
+        return false
+      }
+
+      if (
+        !transaction.transaction_date
+      ) {
+        return false
+      }
+
+      const [
+        year,
+      ] =
+        transaction.transaction_date
+          .split('-')
+
+      return (
+        year ===
+        selectedYear
+      )
+    }
+  )
+      .map(
+        (transaction) =>
+          transaction.transaction_date
+            .split('-')[1]
+      )
+  ),
+]
+
+.sort(
+  (a, b) =>
+    Number(b) -
+    Number(a)
+)
+
+useEffect(() => {
+
+  if (
+    viewMode === 'month' &&
+    availableMonths.length > 0 &&
+    !availableMonths.includes(
+      selectedMonth
+    )
+  ) {
+
+    setSelectedMonth(
+      availableMonths[0]
+    )
+
+  }
+
+}, [
+  viewMode,
+  availableMonths,
+  selectedMonth,
+])
+
+ const filteredTransactions =
+  transactions.filter(
+    (transaction) => {
+
+      if (
+        transaction.type !==
+        'expense'
+      ) {
+        return false
+      }
+
+      if (
+        viewMode === 'all'
+      ) {
+        return true
+      }
+
+      if (
+        !transaction.transaction_date
+      ) {
+        return false
+      }
+
+      const [
+        year,
+        month,
+      ] =
+        transaction.transaction_date
+          .split('-')
+
+      return (
+        year ===
+          selectedYear &&
+        month ===
+          selectedMonth
+      )
+    }
+  )
+
+const groupedData =
+  filteredTransactions.reduce(
+    (acc, transaction) => {
+
+      const key =
+        transaction.category
+
+      acc[key] =
+        (acc[key] || 0) +
+        Number(
+          transaction.amount
+        )
+
+      return acc
+
+    },
+    {} as Record<
+      string,
+      number
+    >
+  )
+
+const chartData =
+  Object.entries(
+    groupedData
+  ).map(
+    ([name, value]) => ({
+      name,
+      value,
+    })
+  )
+
+const total =
+  chartData.reduce(
     (sum, item) =>
       sum + item.value,
     0
   )
 
-  const chartData =
-    data.map((item) => ({
+const finalData =
+  chartData.map(
+    (item) => ({
       ...item,
       total,
-    }))
+    })
+  )
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
-      <div className="flex items-start justify-between gap-4">
+     <div className="flex flex-wrap items-center justify-between gap-4">
 
   <h2 className="text-lg font-semibold text-zinc-900">
     {title}
   </h2>
 
+  <div className="flex flex-wrap items-center gap-3">
+
+    <div className="flex overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+
+      <button
+        onClick={() =>
+          setViewMode('all')
+        }
+        className={`px-4 py-2 text-sm font-medium transition ${
+          viewMode === 'all'
+            ? 'bg-zinc-900 text-white'
+            : 'text-zinc-600 hover:bg-zinc-100'
+        }`}
+      >
+        Geral
+      </button>
+
+      <button
+        onClick={() =>
+          setViewMode('month')
+        }
+        className={`px-4 py-2 text-sm font-medium transition ${
+          viewMode === 'month'
+            ? 'bg-zinc-900 text-white'
+            : 'text-zinc-600 hover:bg-zinc-100'
+        }`}
+      >
+        Por mês
+      </button>
+
+    </div>
+
+    {viewMode === 'month' && (
+      <>
+
+        <select
+          value={selectedYear}
+          onChange={(e) =>
+            setSelectedYear(
+              e.target.value
+            )
+          }
+          className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none"
+        >
+          {availableYears.map(
+            (year) => (
+              <option
+                key={year}
+                value={year}
+              >
+                {year}
+              </option>
+            )
+          )}
+        </select>
+
+        <select
+          value={selectedMonth}
+          onChange={(e) =>
+            setSelectedMonth(
+              e.target.value
+            )
+          }
+          className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none"
+        >
+
+          {availableMonths.map(
+            (month) => {
+
+              const formatted =
+                new Date(
+                  2000,
+                  Number(month) - 1
+                ).toLocaleDateString(
+                  'pt-BR',
+                  {
+                    month: 'long',
+                  }
+                )
+
+              return (
+                <option
+                  key={month}
+                  value={month}
+                >
+                  {formatted}
+                </option>
+              )
+            }
+          )}
+
+        </select>
+
+      </>
+    )}
+
   </div>
+
+</div>
 
     <div className="mt-4 h-[260px] min-w-0">
 
@@ -122,7 +430,7 @@ export function ExpenseCategoryChart({
           <PieChart>
 
             <Pie
-              data={chartData}
+              data={finalData}
               dataKey="value"
               nameKey="name"
               outerRadius="80%"
@@ -138,7 +446,7 @@ export function ExpenseCategoryChart({
               }
             >
 
-              {chartData.map(
+              {finalData.map(
                 (
                   entry,
                   index
