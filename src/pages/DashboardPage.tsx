@@ -61,26 +61,7 @@ export function DashboardPage() {
     setSelectedYear,
   ] = useState(new Date().getFullYear())
 
-  const [
-  analyticsViewMode,
-  setAnalyticsViewMode,
-] = useState<'all' | 'month'>(
-  'all'
-)
-
-const [
-  analyticsSelectedYear,
-  setAnalyticsSelectedYear,
-] = useState(
-  new Date().getFullYear()
-)
-
-const [
-  analyticsSelectedMonth,
-  setAnalyticsSelectedMonth,
-] = useState('')
-
-  const {
+    const {
   data: monthlyData,
   availableYears:
     availableChartYears,
@@ -94,13 +75,8 @@ const [
 const {
   categories,
   subcategories,
-  availableYears,
-  availableMonths,
 } = useExpenseCharts(
-  refreshTrigger,
-  analyticsViewMode,
-  analyticsSelectedYear,
-  analyticsSelectedMonth
+  refreshTrigger
 )
 
 useEffect(() => {
@@ -121,26 +97,6 @@ useEffect(() => {
 }, [
   availableChartYears,
   selectedYear,
-])
-
-useEffect(() => {
-
-  if (
-    availableMonths.length > 0 &&
-    !availableMonths.includes(
-      analyticsSelectedMonth
-    )
-  ) {
-
-    setAnalyticsSelectedMonth(
-      availableMonths[0]
-    )
-
-  }
-
-}, [
-  availableMonths,
-  analyticsSelectedMonth,
 ])
 
   const {
@@ -203,78 +159,14 @@ useEffect(() => {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <ExpenseCategoryChart
+       <ExpenseCategoryChart
   title="Divisão 50/30/20"
   data={categories}
-
-  viewMode={
-    analyticsViewMode
-  }
-
-  setViewMode={
-    setAnalyticsViewMode
-  }
-
-  selectedYear={
-    analyticsSelectedYear
-  }
-
-  setSelectedYear={
-    setAnalyticsSelectedYear
-  }
-
-  selectedMonth={
-    analyticsSelectedMonth
-  }
-
-  setSelectedMonth={
-    setAnalyticsSelectedMonth
-  }
-
- availableYears={
-  availableChartYears
-}
-
-  availableMonths={
-    availableMonths
-  }
 />
 
-        <ExpenseCategoryChart
+       <ExpenseCategoryChart
   title="Despesas por Categoria"
   data={subcategories}
-
-  viewMode={
-    analyticsViewMode
-  }
-
-  setViewMode={
-    setAnalyticsViewMode
-  }
-
-  selectedYear={
-    analyticsSelectedYear
-  }
-
-  setSelectedYear={
-    setAnalyticsSelectedYear
-  }
-
-  selectedMonth={
-    analyticsSelectedMonth
-  }
-
-  setSelectedMonth={
-    setAnalyticsSelectedMonth
-  }
-
-  availableYears={
-    availableYears
-  }
-
-  availableMonths={
-    availableMonths
-  }
 />
 </div>
       <div className="mt-8 min-w-0">
@@ -286,9 +178,9 @@ useEffect(() => {
           setSelectedYear={
             setSelectedYear
           }
-          availableYears={
-            availableYears
-          }
+         availableYears={
+  availableChartYears
+}
         />
       </div>
 

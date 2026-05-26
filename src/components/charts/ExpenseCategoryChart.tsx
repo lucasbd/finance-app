@@ -14,30 +14,6 @@ type Props = {
     name: string
     value: number
   }[]
-
-  viewMode: 'all' | 'month'
-
-  setViewMode: React.Dispatch<
-    React.SetStateAction<
-      'all' | 'month'
-    >
-  >
-
-  selectedYear: number
-
-  setSelectedYear: React.Dispatch<
-    React.SetStateAction<number>
-  >
-
-  selectedMonth: string
-
-  setSelectedMonth: React.Dispatch<
-    React.SetStateAction<string>
-  >
-
-  availableYears: number[]
-
-  availableMonths: string[]
 }
 
 const COLORS = [
@@ -112,14 +88,6 @@ function CustomTooltip({
 export function ExpenseCategoryChart({
   title,
   data,
-  viewMode,
-  setViewMode,
-  selectedYear,
-  setSelectedYear,
-  selectedMonth,
-  setSelectedMonth,
-  availableYears,
-  availableMonths,
 }: Props) {
 
   const total = data.reduce(
@@ -143,109 +111,7 @@ export function ExpenseCategoryChart({
     {title}
   </h2>
 
-  <div className="flex items-center gap-3">
-
-    <div className="flex rounded-2xl bg-zinc-100 p-1">
-
-      <button
-        onClick={() =>
-          setViewMode('all')
-        }
-        className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-          viewMode === 'all'
-            ? 'bg-white shadow-sm'
-            : 'text-zinc-500'
-        }`}
-      >
-        Geral
-      </button>
-
-      <button
-        onClick={() =>
-          setViewMode('month')
-        }
-        className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-          viewMode === 'month'
-            ? 'bg-white shadow-sm'
-            : 'text-zinc-500'
-        }`}
-      >
-        Por mês
-      </button>
-
-    </div>
-
-    {
-      viewMode ===
-        'month' && (
-        <>
-          <select
-            value={selectedYear}
-            onChange={(e) =>
-              setSelectedYear(
-                Number(
-                  e.target.value
-                )
-              )
-            }
-            className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none"
-          >
-            {availableYears.map(
-              (year) => (
-                <option
-                  key={year}
-                  value={year}
-                >
-                  {year}
-                </option>
-              )
-            )}
-          </select>
-
-          <select
-            value={selectedMonth}
-            onChange={(e) =>
-              setSelectedMonth(
-                e.target.value
-              )
-            }
-            className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none"
-          >
-            {availableMonths.map(
-              (month) => {
-
-                const formatted =
-                  new Date(
-                    2000,
-                    Number(
-                      month
-                    ) - 1
-                  ).toLocaleDateString(
-                    'pt-BR',
-                    {
-                      month:
-                        'long',
-                    }
-                  )
-
-                return (
-                  <option
-                    key={month}
-                    value={month}
-                  >
-                    {formatted}
-                  </option>
-                )
-              }
-            )}
-          </select>
-        </>
-      )
-    }
-
   </div>
-
-</div>
 
     <div className="mt-4 h-[260px] min-w-0">
 

@@ -13,10 +13,7 @@ type ChartItem = {
 }
 
 export function useExpenseCharts(
-  refreshTrigger: number,
-  viewMode: 'all' | 'month',
-  selectedYear: number,
-  selectedMonth: string
+  refreshTrigger: number
 ) {
   const [
     categories,
@@ -28,153 +25,19 @@ export function useExpenseCharts(
     setSubcategories,
   ] = useState<ChartItem[]>([])
 
-  const [
-  availableYears,
-  setAvailableYears,
-] = useState<number[]>([])
-
-const [
-  availableMonths,
-  setAvailableMonths,
-] = useState<string[]>([])
-
-  useEffect(() => {
+   useEffect(() => {
     async function loadData() {
       const transactions =
         await getTransactions()
 
-      const years = [
-  ...new Set(
-    transactions
-      .filter(
-        (transaction) =>
-          transaction.transaction_date
-      )
-      .map(
-        (transaction) => {
+      
 
-          const [
-            year,
-          ] =
-            transaction.transaction_date
-              .split('-')
-              .map(Number)
-
-          return year
-        }
-      )
-  ),
-].sort(
-  (a, b) => b - a
-)
-
-setAvailableYears(
-  years
-)
-
-const months = [
-  ...new Set(
-    transactions
-      .filter(
-        (transaction) => {
-
-          if (
-            transaction.type !==
-            'expense'
-          ) {
-            return false
-          }
-
-          if (
-            !transaction.transaction_date
-          ) {
-            return false
-          }
-
-          const [
-            year,
-          ] =
-            transaction.transaction_date
-              .split('-')
-              .map(Number)
-
-          return (
-            year ===
-            selectedYear
-          )
-        }
-      )
-      .map(
-        (transaction) => {
-
-          const [
-            ,
-            month,
-          ] =
-            transaction.transaction_date
-              .split('-')
-              .map(Number)
-
-          return String(
-            month
-          ).padStart(2, '0')
-        }
-      )
-  ),
-].sort(
-  (a, b) =>
-    Number(b) -
-    Number(a)
-)
-
-setAvailableMonths(
-  months
-)
 
       const expenses =
   transactions.filter(
-    (transaction) => {
-
-      if (
-        transaction.type !==
-        'expense'
-      ) {
-        return false
-      }
-
-      if (
-        viewMode === 'all'
-      ) {
-        return true
-      }
-
-      if (
-        !transaction.transaction_date
-      ) {
-        return false
-      }
-
-      const [
-        year,
-        month,
-      ] = transaction.transaction_date
-        .split('-')
-        .map(Number)
-
-     if (!selectedMonth) {
-  return (
-    year === selectedYear
-  )
-}
-
-return (
-  year === selectedYear &&
-  String(month).padStart(
-    2,
-    '0'
-  ) === selectedMonth
-)
-    }
+    (transaction) =>
+      transaction.type ===
+      'expense'
   )
 
       // categorias principais
@@ -263,16 +126,10 @@ return (
 
     loadData()
   }, [
-  refreshTrigger,
-  viewMode,
-  selectedYear,
-  selectedMonth,
-])
+  refreshTrigger])
 
   return {
   categories,
   subcategories,
-  availableYears,
-  availableMonths,
 }
 }
