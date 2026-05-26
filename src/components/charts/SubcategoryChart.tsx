@@ -106,9 +106,6 @@ export function SubcategoryChart({
   'all' | 'month'
 >('all')
 
-const currentDate =
-  new Date()
-
 const [
   selectedYear,
   setSelectedYear,

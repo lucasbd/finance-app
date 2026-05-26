@@ -105,9 +105,6 @@ export function ExpenseCategoryChart({
   'all' | 'month'
 >('all')
 
-const currentDate =
-  new Date()
-
 const [
   selectedYear,
   setSelectedYear,
