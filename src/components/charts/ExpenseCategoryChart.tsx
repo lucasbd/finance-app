@@ -116,11 +116,7 @@ const [
 const [
   selectedMonth,
   setSelectedMonth,
-] = useState(
-  String(
-    currentDate.getMonth() + 1
-  ).padStart(2, '0')
-)
+] = useState('')
 
 const availableYears = [
   ...new Set(
@@ -208,7 +204,8 @@ useEffect(() => {
 
   if (
     viewMode === 'month' &&
-    availableMonths.length > 0
+    availableMonths.length > 0 &&
+    !selectedMonth
   ) {
 
     setSelectedMonth(
@@ -220,6 +217,7 @@ useEffect(() => {
 }, [
   viewMode,
   availableMonths,
+  selectedMonth,
 ])
 
  const filteredTransactions =
