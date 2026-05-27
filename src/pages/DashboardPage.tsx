@@ -174,15 +174,21 @@ useEffect(() => {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-       <ExpenseCategoryChart
-  title="Divisão 50/30/20"
-  transactions={transactions}
-/>
 
-       <SubcategoryChart
-  title="Despesas por Categoria"
-  transactions={transactions}
-/>
+  <div className="min-w-0">
+    <ExpenseCategoryChart
+      title="Divisão 50/30/20"
+      transactions={transactions}
+    />
+  </div>
+
+  <div className="min-w-0">
+    <SubcategoryChart
+      title="Despesas por Categoria"
+      transactions={transactions}
+    />
+  </div>
+
 </div>
       <div className="mt-8 min-w-0">
         <MonthlyChart

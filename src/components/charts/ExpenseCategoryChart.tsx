@@ -72,7 +72,7 @@ function CustomTooltip({
       ).toFixed(1)
 
     return (
-      <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 shadow-xl">
+      <div className="rounded-2x1 border border-zinc-200 bg-white px-4 py-3 shadow-xl">
 
         <p className="text-sm text-zinc-500">
           {item.name}
@@ -304,11 +304,12 @@ const finalData =
   )
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
-     <div className="flex flex-wrap items-center justify-between gap-4">
+   <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
-  <h2 className="text-lg font-semibold text-zinc-900">
+     <div className="flex flex-wrap items-center justify-between gap-3">
+
+  <h2 className="text-[17px] font-semibold text-zinc-900">
     {title}
   </h2>
 
@@ -412,15 +413,15 @@ const finalData =
       </>
     )}
 
-  </div>
+</div>
 
 </div>
 
-    <div className="mt-4 h-[260px] min-w-0">
+  <div className="mt-4 min-w-0">
 
   <ResponsiveContainer
     width="100%"
-    height="100%"
+    height={320}
   >
           <PieChart>
 
@@ -478,6 +479,8 @@ const finalData =
         </ResponsiveContainer>
 
       </div>
+    
     </div>
+    
   )
 }

@@ -26,12 +26,36 @@ type Props = {
 }
 
 const COLORS = [
-  'oklch(0.65 0.22 280)',
-  'oklch(0.72 0.18 180)',
+  'oklch(0.71 0.22 180)',
+  'oklch(0.68 0.23 20)',
+  'oklch(0.72 0.22 280)',
+  'oklch(0.74 0.22 80)',
+  'oklch(0.69 0.22 220)',
+  'oklch(0.70 0.24 40)',
+  'oklch(0.68 0.22 320)',
+  'oklch(0.72 0.22 140)',
+  'oklch(0.67 0.20 200)',
+  'oklch(0.71 0.24 340)',
+
+  'oklch(0.70 0.20 100)',
+  'oklch(0.68 0.24 260)',
+  'oklch(0.74 0.22 360)',
+  'oklch(0.69 0.20 160)',
+  'oklch(0.72 0.23 60)',
+  'oklch(0.70 0.23 300)',
+  'oklch(0.68 0.21 120)',
+  'oklch(0.71 0.22 180)',
+  'oklch(0.72 0.22 240)',
   'oklch(0.74 0.17 145)',
-  'oklch(0.78 0.18 70)',
-  'oklch(0.68 0.22 25)',
-  'oklch(0.70 0.20 330)',
+
+  'oklch(0.60 0.18 30)',
+  'oklch(0.76 0.15 315)',
+  'oklch(0.62 0.18 90)',
+  'oklch(0.74 0.14 225)',
+  'oklch(0.64 0.18 150)',
+  'oklch(0.78 0.14 45)',
+  'oklch(0.66 0.18 210)',
+  'oklch(0.76 0.15 135)',
 ]
 
 function formatBRL(
@@ -307,9 +331,9 @@ const finalData =
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
-     <div className="flex flex-wrap items-center justify-between gap-4">
+     <div className="flex flex-wrap items-center justify-between gap-3">
 
-  <h2 className="text-lg font-semibold text-zinc-900">
+  <h2 className="text-[17px] font-semibold text-zinc-900">
     {title}
   </h2>
 
@@ -417,11 +441,11 @@ const finalData =
 
 </div>
 
-    <div className="mt-4 h-[260px] min-w-0">
+    <div className="mt-4 min-w-0">
 
   <ResponsiveContainer
     width="100%"
-    height="100%"
+    height={320}
   >
           <PieChart>
 
