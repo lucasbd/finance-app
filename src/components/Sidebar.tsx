@@ -75,7 +75,7 @@ export function Sidebar({
 >
   <FileSpreadsheet size={20} />
 
-  Relatórios
+  Exportações
 </Link>
 
 <Link

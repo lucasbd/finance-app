@@ -13,18 +13,6 @@ import {
   getTransactions,
 } from '../services/transactions'
 
-function formatBRL(
-  value: number
-) {
-  return new Intl.NumberFormat(
-    'pt-BR',
-    {
-      style: 'currency',
-      currency: 'BRL',
-    }
-  ).format(value)
-}
-
 const MONTHS = [
   'Janeiro',
   'Fevereiro',
@@ -342,65 +330,7 @@ export function ReportsPage() {
       kind,
     ])
 
-  const totals =
-    useMemo(() => {
-
-      const income =
-        filteredTransactions
-          .filter(
-            (
-              transaction
-            ) =>
-              transaction.type ===
-              'income'
-          )
-          .reduce(
-            (
-              sum,
-              transaction
-            ) =>
-              sum +
-              Number(
-                transaction.amount
-              ),
-            0
-          )
-
-      const expense =
-        filteredTransactions
-          .filter(
-            (
-              transaction
-            ) =>
-              transaction.type ===
-              'expense'
-          )
-          .reduce(
-            (
-              sum,
-              transaction
-            ) =>
-              sum +
-              Number(
-                transaction.amount
-              ),
-            0
-          )
-
-      return {
-        income,
-        expense,
-
-        balance:
-          income -
-          expense,
-      }
-
-    }, [
-      filteredTransactions,
-    ])
-
-  function handleExport() {
+    function handleExport() {
 
     if (
       filteredTransactions.length ===
@@ -433,6 +363,7 @@ export function ReportsPage() {
   return (
     <MainLayout>
 
+    <div className="max-w-2xl">
       <div className="rounded-3xl border border-zinc-200 bg-white p-8 shadow-sm">
 
         <div className="flex items-center gap-3">
@@ -449,11 +380,11 @@ export function ReportsPage() {
           <div>
 
             <h1 className="text-3xl font-bold text-zinc-900">
-              Relatórios
+              Exporte seus dados
             </h1>
 
             <p className="mt-1 text-zinc-500">
-              Exporte transações mensais ou anuais
+              Filtre e exporte suas transações financeiras em CSV
             </p>
 
           </div>
@@ -697,66 +628,6 @@ export function ReportsPage() {
 
             </div>
 
-            <div className="grid gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 md:grid-cols-4">
-
-              <div>
-
-                <p className="text-sm text-zinc-500">
-                  Transações
-                </p>
-
-                <p className="mt-1 text-2xl font-bold text-zinc-900">
-                  {
-                    filteredTransactions.length
-                  }
-                </p>
-
-              </div>
-
-              <div>
-
-                <p className="text-sm text-zinc-500">
-                  Receitas
-                </p>
-
-                <p className="mt-1 text-2xl font-bold text-emerald-600">
-                  {formatBRL(
-                    totals.income
-                  )}
-                </p>
-
-              </div>
-
-              <div>
-
-                <p className="text-sm text-zinc-500">
-                  Despesas
-                </p>
-
-                <p className="mt-1 text-2xl font-bold text-red-600">
-                  {formatBRL(
-                    totals.expense
-                  )}
-                </p>
-
-              </div>
-
-              <div>
-
-                <p className="text-sm text-zinc-500">
-                  Saldo
-                </p>
-
-                <p className="mt-1 text-2xl font-bold text-zinc-900">
-                  {formatBRL(
-                    totals.balance
-                  )}
-                </p>
-
-              </div>
-
-            </div>
-
             <div className="flex justify-end">
 
               <button
@@ -781,7 +652,7 @@ export function ReportsPage() {
         </div>
 
       </div>
-
+</div>
     </MainLayout>
   )
 }
