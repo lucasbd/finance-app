@@ -183,7 +183,7 @@ function downloadCSV(
   )
 }
 
-export function ReportsPage() {
+export function ExportPage() {
 
   const [
     transactions,

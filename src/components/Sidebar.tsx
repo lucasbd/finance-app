@@ -69,7 +69,7 @@ export function Sidebar({
 </Link>
 
 <Link
-  to="/reports"
+  to="/exports"
   onClick={() => setOpen(false)}
   className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
 >
