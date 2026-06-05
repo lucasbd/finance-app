@@ -230,14 +230,10 @@ if (
   }/${count}`,
 
   category:
-    type === 'income'
-      ? incomeCategory
-      : primaryCategory,
+    primaryCategory,
 
   subcategory:
-    type === 'expense'
-      ? secondaryCategory
-      : null,
+    secondaryCategory,
 
   transaction_date:
     addMonths(
