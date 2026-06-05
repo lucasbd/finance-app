@@ -127,6 +127,17 @@ const amountInputRef =
 
 }, [])
 
+function handleTypeChange(
+  newType: 'income' | 'expense'
+) {
+  setType(newType)
+
+  if (newType === 'income') {
+    setInstallment(false)
+    setInstallmentCount('')
+  }
+}
+
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
   ) {
@@ -167,6 +178,7 @@ const amountNumber =
   normalizedAmount
 
 if (
+  type === 'expense' &&
   installment &&
   Number(
     installmentCount
@@ -267,6 +279,8 @@ if (
 
       setTitle('')
       setAmount('')
+      setInstallment(false)
+      setInstallmentCount('')
       
 requestAnimationFrame(() => {
   amountInputRef.current?.focus()
@@ -321,9 +335,11 @@ const subcategories =
       <div className="mb-6 flex rounded-2xl bg-zinc-100 p-1">
         <button
           type="button"
-          onClick={() =>
-            setType('income')
-          }
+         onClick={() =>
+  handleTypeChange(
+    'income'
+  )
+}
           className={`flex-1 rounded-xl px-4 py-2 text-sm font-medium transition ${
             type === 'income'
               ? 'bg-white text-emerald-600 shadow'
