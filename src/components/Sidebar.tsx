@@ -5,8 +5,17 @@ import {
   LayoutDashboard,
   Download,
   Settings,
+  Mail,
   X,
 } from 'lucide-react'
+
+import { useState }
+from 'react'
+
+import {
+  ContactModal,
+}
+from './ContactModal'
 
 type Props = {
   open: boolean
@@ -20,6 +29,13 @@ export function Sidebar({
   open,
   setOpen,
 }: Props) {
+
+const [
+  showContactModal,
+  setShowContactModal,
+] = useState(false)
+
+
   return (
     <>
       <div
@@ -100,9 +116,41 @@ export function Sidebar({
 
   Configurações
 </Link>
+
+<div className="my-4 border-t border-zinc-200" />
+
+<button
+  type="button"
+  onClick={() => {
+
+    setOpen(false)
+
+    setShowContactModal(
+      true
+    )
+
+  }}
+  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100 hover:text-violet-600"
+>
+  <Mail size={20} />
+
+  Contato
+</button>
           
         </nav>
-      </aside>
-    </>
-  )
+</aside>
+
+<ContactModal
+  open={
+    showContactModal
+  }
+  onClose={() =>
+    setShowContactModal(
+      false
+    )
+  }
+/>
+
+</>
+)
 }
