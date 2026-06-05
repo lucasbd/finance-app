@@ -17,6 +17,9 @@ from '../pages/SettingsPage'
 import { ExportPage }
 from '../pages/ExportsPage'
 
+import { ReportsPage }
+from '../pages/ReportsPage'
+
 function ProtectedRoute({
     children,
 }: {
@@ -73,6 +76,15 @@ export const router = createBrowserRouter([
   element: (
     <ProtectedRoute>
       <ExportPage />
+    </ProtectedRoute>
+  ),
+},
+
+{
+  path: '/reports',
+  element: (
+    <ProtectedRoute>
+      <ReportsPage />
     </ProtectedRoute>
   ),
 },

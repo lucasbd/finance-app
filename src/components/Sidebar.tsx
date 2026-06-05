@@ -3,7 +3,7 @@ from 'react-router-dom'
 
 import {
   LayoutDashboard,
-  FileSpreadsheet,
+  Download,
   Settings,
   X,
 } from 'lucide-react'
@@ -68,12 +68,25 @@ export function Sidebar({
   Dashboard
 </Link>
 
+{/*
+<Link
+  to="/reports"
+  onClick={() => setOpen(false)}
+  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
+>
+  <BarChart3 size={20} />
+
+  Relatórios
+</Link>
+
+*/}
+
 <Link
   to="/exports"
   onClick={() => setOpen(false)}
   className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
 >
-  <FileSpreadsheet size={20} />
+  <Download size={20} />
 
   Exportações
 </Link>
