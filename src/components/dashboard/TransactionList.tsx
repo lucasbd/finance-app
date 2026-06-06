@@ -4,7 +4,7 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   Trash2,
-} from 'lucide-react'
+  } from 'lucide-react'
 
 import {
   deleteTransaction,
@@ -29,6 +29,8 @@ type Transaction = {
   category: string
 
   subcategory: string | null
+
+  is_credit_card: boolean
 }
 
 type Props = {
@@ -44,42 +46,42 @@ export function TransactionList({
   const [transactions, setTransactions] =
     useState<Transaction[]>([])
 
-function formatDate(
-  date: string
-) {
+  function formatDate(
+    date: string
+  ) {
+    const [
+      year,
+      month,
+      day,
+    ] = date.split('-')
+
+    return `${day}/${month}/${year}`
+  }
+
+  const [filter, setFilter] =
+    useState<
+      'all' |
+      'income' |
+      'expense'
+    >('all')
+
+  const [viewMode, setViewMode] =
+    useState<'all' | 'month'>(
+      'all'
+    )
+
   const [
-    year,
-    month,
-    day,
-  ] = date.split('-')
+    selectedYear,
+    setSelectedYear,
+  ] = useState('')
 
-  return `${day}/${month}/${year}`
-}
+  const [
+    selectedMonth,
+    setSelectedMonth,
+  ] = useState('all')
 
-const [filter, setFilter] =
-  useState<
-    'all' |
-    'income' |
-    'expense'
-  >('all')
-
-const [viewMode, setViewMode] =
-  useState<'all' | 'month'>(
-    'all'
-  )
-
-const [
-  selectedYear,
-  setSelectedYear,
-] = useState('')
-
-const [
-  selectedMonth,
-  setSelectedMonth,
-] = useState('all')
-
-const [categories, setCategories] =
-  useState<any[]>([])
+  const [categories, setCategories] =
+    useState<any[]>([])
 
   async function loadTransactions() {
     try {
@@ -94,27 +96,27 @@ const [categories, setCategories] =
     }
   }
 
-useEffect(() => {
-  async function loadCategories() {
-    try {
-      const data =
-        await getCategories()
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const data =
+          await getCategories()
 
-      setCategories(data)
-    } catch (error) {
-      console.error(error)
+        setCategories(data)
+      } catch (error) {
+        console.error(error)
+      }
     }
-  }
 
-  loadCategories()
-}, [])
+    loadCategories()
+  }, [])
 
   async function handleDelete(
     id: string
   ) {
     try {
       await deleteTransaction(id)
-onTransactionDeleted()
+      onTransactionDeleted()
       loadTransactions()
     } catch (error) {
       console.error(error)
@@ -123,171 +125,171 @@ onTransactionDeleted()
 
   useEffect(() => {
     loadTransactions()
- }, [refreshTrigger])
+  }, [refreshTrigger])
 
-const availableMonths = [
-  ...new Set(
-    transactions
-      .filter(
-        (transaction) => {
+  const availableMonths = [
+    ...new Set(
+      transactions
+        .filter(
+          (transaction) => {
 
-          if (
-            !transaction.transaction_date
-          ) {
-            return false
+            if (
+              !transaction.transaction_date
+            ) {
+              return false
+            }
+
+            const year =
+              transaction.transaction_date
+                .split('-')[0]
+
+            return (
+              year === selectedYear
+            )
           }
-
-         const year =
-  transaction.transaction_date
-    .split('-')[0]
-
-          return (
-            year === selectedYear
-          )
-        }
-      )
-      .map(
-        (transaction) =>
-          transaction.transaction_date
-            .split('-')[1]
-      )
-  ),
-].sort(
-  (a, b) =>
-    Number(b) - Number(a)
-)
-
-const availableYears = [
-  ...new Set(
-    transactions
-      .filter(
-        (transaction) =>
-          transaction.transaction_date
-      )
-      .map(
-        (transaction) =>
-          transaction.transaction_date
-            .split('-')[0]
-      )
-  ),
-].sort(
-  (a, b) =>
-    Number(b) - Number(a)
-)
-
-useEffect(() => {
-
-  if (
-    availableYears.length > 0 &&
-    !selectedYear
-  ) {
-    setSelectedYear(
-      availableYears[0]
-    )
-  }
-
-}, [
-  availableYears,
-  selectedYear,
-])
-
-useEffect(() => {
-
-  if (
-    viewMode === 'month' &&
-    selectedMonth === 'all' &&
-    availableMonths.length > 0
-  ) {
-
-    setSelectedMonth(
-      availableMonths[0]
-    )
-  }
-
-}, [viewMode])
-
-function getCategoryLabel(
-  value: string
-) {
-  const category =
-    categories.find(
-      (item) =>
-        item.value === value
-    )
-
-  return (
-    category?.label || value
+        )
+        .map(
+          (transaction) =>
+            transaction.transaction_date
+              .split('-')[1]
+        )
+    ),
+  ].sort(
+    (a, b) =>
+      Number(b) - Number(a)
   )
-}
 
-const filteredTransactions =
-  transactions.filter(
-    (transaction) => {
+  const availableYears = [
+    ...new Set(
+      transactions
+        .filter(
+          (transaction) =>
+            transaction.transaction_date
+        )
+        .map(
+          (transaction) =>
+            transaction.transaction_date
+              .split('-')[0]
+        )
+    ),
+  ].sort(
+    (a, b) =>
+      Number(b) - Number(a)
+  )
 
-      const matchesType =
-        filter === 'all'
-          ? true
-          : transaction.type ===
-            filter
+  useEffect(() => {
 
-      if (
-        viewMode === 'all'
-      ) {
-        return matchesType
-      }
-
-      const [
-        year,
-        month,
-      ] =
-        transaction.transaction_date
-          .split('-')
-
-      const matchesYear =
-        year === selectedYear
-
-      const matchesMonth =
-        selectedMonth === 'all'
-          ? true
-          : month === selectedMonth
-
-      return (
-        matchesType &&
-        matchesYear &&
-        matchesMonth
+    if (
+      availableYears.length > 0 &&
+      !selectedYear
+    ) {
+      setSelectedYear(
+        availableYears[0]
       )
     }
-  )
+
+  }, [
+    availableYears,
+    selectedYear,
+  ])
+
+  useEffect(() => {
+
+    if (
+      viewMode === 'month' &&
+      selectedMonth === 'all' &&
+      availableMonths.length > 0
+    ) {
+
+      setSelectedMonth(
+        availableMonths[0]
+      )
+    }
+
+  }, [viewMode])
+
+  function getCategoryLabel(
+    value: string
+  ) {
+    const category =
+      categories.find(
+        (item) =>
+          item.value === value
+      )
+
+    return (
+      category?.label || value
+    )
+  }
+
+  const filteredTransactions =
+    transactions.filter(
+      (transaction) => {
+
+        const matchesType =
+          filter === 'all'
+            ? true
+            : transaction.type ===
+            filter
+
+        if (
+          viewMode === 'all'
+        ) {
+          return matchesType
+        }
+
+        const [
+          year,
+          month,
+        ] =
+          transaction.transaction_date
+            .split('-')
+
+        const matchesYear =
+          year === selectedYear
+
+        const matchesMonth =
+          selectedMonth === 'all'
+            ? true
+            : month === selectedMonth
+
+        return (
+          matchesType &&
+          matchesYear &&
+          matchesMonth
+        )
+      }
+    )
 
   const monthlyBalance =
-  filteredTransactions.reduce(
-    (total, transaction) => {
+    filteredTransactions.reduce(
+      (total, transaction) => {
 
-      if (
-        transaction.type ===
-        'income'
-      ) {
+        if (
+          transaction.type ===
+          'income'
+        ) {
+          return (
+            total +
+            Number(
+              transaction.amount
+            )
+          )
+        }
+
         return (
-          total +
+          total -
           Number(
             transaction.amount
           )
         )
-      }
+      },
+      0
+    )
 
-      return (
-        total -
-        Number(
-          transaction.amount
-        )
-      )
-    },
-    0
-  )
-
-const displayedTransactions =
-  viewMode === 'all'
-    ? [...filteredTransactions]
+  const displayedTransactions =
+    viewMode === 'all'
+      ? [...filteredTransactions]
         .sort(
           (a, b) =>
             b.transaction_date.localeCompare(
@@ -295,173 +297,167 @@ const displayedTransactions =
             )
         )
         .slice(0, 10)
-    : filteredTransactions
+      : filteredTransactions
 
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between gap-4">
-  <h2 className="text-2xl font-bold">
-    Histórico
-    {
-  viewMode === 'month' && (
-    <p
-      className={`mt-1 text-sm font-semibold ${
-        monthlyBalance >= 0
-          ? 'text-violet-600'
-          : 'text-red-500'
-      }`}
-    >
-      Saldo mensal:{' '}
-      {monthlyBalance.toLocaleString(
-        'pt-BR',
-        {
-          style: 'currency',
-          currency: 'BRL',
-        }
-      )}
-    </p>
-  )
-}
-  </h2>
-
-<div className="flex items-center gap-4">
-  <div className="flex rounded-2xl bg-zinc-100 p-1">
-    <button
-      onClick={() =>
-        setViewMode('all')
-      }
-      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-        viewMode === 'all'
-          ? 'bg-white shadow'
-          : 'text-zinc-500'
-      }`}
-    >
-      Geral
-    </button>
-
-    <button
-      onClick={() =>
-        setViewMode('month')
-      }
-      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-        viewMode === 'month'
-          ? 'bg-white shadow'
-          : 'text-zinc-500'
-      }`}
-    >
-      Por mês
-    </button>
-  </div>
-
- {viewMode === 'month' && (
-
-  <div className="flex gap-3">
-
-    <select
-      value={selectedYear}
-      onChange={(e) =>
-        setSelectedYear(
-          e.target.value
-        )
-      }
-      className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none transition focus:border-zinc-300"
-    >
-      {availableYears.map(
-        (year) => (
-          <option
-            key={year}
-            value={year}
-          >
-            {year}
-          </option>
-        )
-      )}
-    </select>
-
-    <select
-      value={selectedMonth}
-      onChange={(e) =>
-        setSelectedMonth(
-          e.target.value
-        )
-      }
-      className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none transition focus:border-zinc-300"
-    >
-
-     
-
-      {availableMonths.map(
-        (month) => {
-
-          const formatted =
-            new Date(
-              2000,
-              Number(month) - 1
-            ).toLocaleDateString(
-              'pt-BR',
-              {
-                month: 'long',
-              }
+        <h2 className="text-2xl font-bold">
+          Histórico
+          {
+            viewMode === 'month' && (
+              <p
+                className={`mt-1 text-sm font-semibold ${monthlyBalance >= 0
+                    ? 'text-violet-600'
+                    : 'text-red-500'
+                  }`}
+              >
+                Saldo mensal:{' '}
+                {monthlyBalance.toLocaleString(
+                  'pt-BR',
+                  {
+                    style: 'currency',
+                    currency: 'BRL',
+                  }
+                )}
+              </p>
             )
+          }
+        </h2>
 
-          return (
-            <option
-              key={month}
-              value={month}
+        <div className="flex items-center gap-4">
+          <div className="flex rounded-2xl bg-zinc-100 p-1">
+            <button
+              onClick={() =>
+                setViewMode('all')
+              }
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${viewMode === 'all'
+                  ? 'bg-white shadow'
+                  : 'text-zinc-500'
+                }`}
             >
-              {formatted}
-            </option>
-          )
-        }
-      )}
+              Geral
+            </button>
 
-    </select>
+            <button
+              onClick={() =>
+                setViewMode('month')
+              }
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${viewMode === 'month'
+                  ? 'bg-white shadow'
+                  : 'text-zinc-500'
+                }`}
+            >
+              Por mês
+            </button>
+          </div>
 
-  </div>
-)}
-</div>
+          {viewMode === 'month' && (
 
-  <div className="flex rounded-2xl bg-zinc-100 p-1">
-    <button
-      onClick={() =>
-        setFilter('all')
-      }
-      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-        filter === 'all'
-          ? 'bg-white shadow'
-          : 'text-zinc-500'
-      }`}
-    >
-      Todas
-    </button>
+            <div className="flex gap-3">
 
-    <button
-      onClick={() =>
-        setFilter('income')
-      }
-      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-        filter === 'income'
-          ? 'bg-white text-emerald-600 shadow'
-          : 'text-zinc-500'
-      }`}
-    >
-      Receitas
-    </button>
+              <select
+                value={selectedYear}
+                onChange={(e) =>
+                  setSelectedYear(
+                    e.target.value
+                  )
+                }
+                className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none transition focus:border-zinc-300"
+              >
+                {availableYears.map(
+                  (year) => (
+                    <option
+                      key={year}
+                      value={year}
+                    >
+                      {year}
+                    </option>
+                  )
+                )}
+              </select>
 
-    <button
-      onClick={() =>
-        setFilter('expense')
-      }
-      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-        filter === 'expense'
-          ? 'bg-white text-red-500 shadow'
-          : 'text-zinc-500'
-      }`}
-    >
-      Despesas
-    </button>
-  </div>
-</div>
+              <select
+                value={selectedMonth}
+                onChange={(e) =>
+                  setSelectedMonth(
+                    e.target.value
+                  )
+                }
+                className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none transition focus:border-zinc-300"
+              >
+
+
+
+                {availableMonths.map(
+                  (month) => {
+
+                    const formatted =
+                      new Date(
+                        2000,
+                        Number(month) - 1
+                      ).toLocaleDateString(
+                        'pt-BR',
+                        {
+                          month: 'long',
+                        }
+                      )
+
+                    return (
+                      <option
+                        key={month}
+                        value={month}
+                      >
+                        {formatted}
+                      </option>
+                    )
+                  }
+                )}
+
+              </select>
+
+            </div>
+          )}
+        </div>
+
+        <div className="flex rounded-2xl bg-zinc-100 p-1">
+          <button
+            onClick={() =>
+              setFilter('all')
+            }
+            className={`rounded-xl px-4 py-2 text-sm font-medium transition ${filter === 'all'
+                ? 'bg-white shadow'
+                : 'text-zinc-500'
+              }`}
+          >
+            Todas
+          </button>
+
+          <button
+            onClick={() =>
+              setFilter('income')
+            }
+            className={`rounded-xl px-4 py-2 text-sm font-medium transition ${filter === 'income'
+                ? 'bg-white text-emerald-600 shadow'
+                : 'text-zinc-500'
+              }`}
+          >
+            Receitas
+          </button>
+
+          <button
+            onClick={() =>
+              setFilter('expense')
+            }
+            className={`rounded-xl px-4 py-2 text-sm font-medium transition ${filter === 'expense'
+                ? 'bg-white text-red-500 shadow'
+                : 'text-zinc-500'
+              }`}
+          >
+            Despesas
+          </button>
+        </div>
+      </div>
 
       <div className="space-y-4">
         {displayedTransactions.map(
@@ -472,15 +468,14 @@ const displayedTransactions =
             >
               <div className="flex items-center gap-4">
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-full ${
-                    transaction.type ===
-                    'income'
+                  className={`flex h-12 w-12 items-center justify-center rounded-full ${transaction.type ===
+                      'income'
                       ? 'bg-emerald-100 text-emerald-600'
                       : 'bg-red-100 text-red-600'
-                  }`}
+                    }`}
                 >
                   {transaction.type ===
-                  'income' ? (
+                    'income' ? (
                     <ArrowUpCircle
                       size={22}
                     />
@@ -492,46 +487,46 @@ const displayedTransactions =
                 </div>
 
                 <div>
-                  <h3 className="font-medium text-zinc-900">
-                    {
-                      transaction.title
-                    }
+
+                  <h3>
+                    {transaction.title}
                   </h3>
 
                   <p className="text-sm text-zinc-500">
-  {transaction.type ===
-  'income'
-    ? `${getCategoryLabel(
-        transaction.category
-      )} · ${formatDate(
-        transaction.transaction_date
-      )}`
-    : `${getCategoryLabel(
-        transaction.category
-      )}${
-        transaction.subcategory
-          ? ` · ${getCategoryLabel(
-              transaction.subcategory
-            )}`
-          : ''
-      } · ${formatDate(
-        transaction.transaction_date
-      )}`}
-</p>
+                    {transaction.type ===
+                      'income'
+                      ? `${getCategoryLabel(
+                        transaction.category
+                      )} · ${formatDate(
+                        transaction.transaction_date
+                      )}`
+                      : `${transaction.is_credit_card
+                        ? '💳 '
+                        : ''
+                      }${getCategoryLabel(
+                        transaction.category
+                      )}${transaction.subcategory
+                        ? ` · ${getCategoryLabel(
+                          transaction.subcategory
+                        )}`
+                        : ''
+                      } · ${formatDate(
+                        transaction.transaction_date
+                      )}`}
+                  </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
                 <span
-                  className={`font-semibold ${
-                    transaction.type ===
-                    'income'
+                  className={`font-semibold ${transaction.type ===
+                      'income'
                       ? 'text-emerald-600'
                       : 'text-red-600'
-                  }`}
+                    }`}
                 >
                   {transaction.type ===
-                  'income'
+                    'income'
                     ? '+'
                     : '-'}
 
@@ -559,11 +554,11 @@ const displayedTransactions =
 
         {transactions.length ===
           0 && (
-          <p className="text-zinc-500">
-            Nenhuma transação
-            encontrada.
-          </p>
-        )}
+            <p className="text-zinc-500">
+              Nenhuma transação
+              encontrada.
+            </p>
+          )}
       </div>
     </div>
   )

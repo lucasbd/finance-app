@@ -13,7 +13,7 @@ import {
 } from '../../services/transactions'
 import {
   getCategories,
-  } from '../../services/categories'
+} from '../../services/categories'
 
 import type {
   Category,
@@ -30,12 +30,12 @@ function addMonths(
 
   date.setMonth(
     date.getMonth() +
-      months
+    months
   )
 
   return date.toLocaleDateString(
-  'en-CA'
-)
+    'en-CA'
+  )
 }
 
 type Props = {
@@ -62,9 +62,9 @@ export function TransactionForm({
     useState(false)
 
   const [
-  categories,
-  setCategories,
-] = useState<Category[]>([])
+    categories,
+    setCategories,
+  ] = useState<Category[]>([])
 
   const [
     incomeCategory,
@@ -76,26 +76,31 @@ export function TransactionForm({
     setPrimaryCategory,
   ] = useState('essencial')
 
-const [transactionDate, setTransactionDate] =
-  useState(
-    new Date()
-      .toLocaleDateString(
-        'en-CA'
-      )
-  )
+  const [transactionDate, setTransactionDate] =
+    useState(
+      new Date()
+        .toLocaleDateString(
+          'en-CA'
+        )
+    )
 
   const [
-  installment,
-  setInstallment,
-] = useState(false)
+    installment,
+    setInstallment,
+  ] = useState(false)
 
-const [
-  installmentCount,
-  setInstallmentCount,
-] = useState('')
+  const [
+    isCreditCard,
+    setIsCreditCard,
+  ] = useState(false)
 
-const amountInputRef =
-  useRef<HTMLInputElement>(null)
+  const [
+    installmentCount,
+    setInstallmentCount,
+  ] = useState('')
+
+  const amountInputRef =
+    useRef<HTMLInputElement>(null)
 
   const [
     secondaryCategory,
@@ -104,39 +109,40 @@ const amountInputRef =
 
   useEffect(() => {
 
-  async function loadCategories() {
+    async function loadCategories() {
 
-    try {
+      try {
 
-      const data =
-        await getCategories()
+        const data =
+          await getCategories()
 
-      setCategories(data)
+        setCategories(data)
 
-    } catch (error) {
+      } catch (error) {
 
-      console.error(error)
+        console.error(error)
 
-      toast.error(
-        'Erro ao carregar categorias'
-      )
+        toast.error(
+          'Erro ao carregar categorias'
+        )
+      }
+    }
+
+    loadCategories()
+
+  }, [])
+
+  function handleTypeChange(
+    newType: 'income' | 'expense'
+  ) {
+    setType(newType)
+
+    if (newType === 'income') {
+      setInstallment(false)
+      setInstallmentCount('')
+      setIsCreditCard(false)
     }
   }
-
-  loadCategories()
-
-}, [])
-
-function handleTypeChange(
-  newType: 'income' | 'expense'
-) {
-  setType(newType)
-
-  if (newType === 'income') {
-    setInstallment(false)
-    setInstallmentCount('')
-  }
-}
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
@@ -154,16 +160,16 @@ function handleTypeChange(
     }
 
     const normalizedAmount =
-  Number(
-    amount
-      .replace(/\./g, '')
-      .replace(',', '.')
-  )
+      Number(
+        amount
+          .replace(/\./g, '')
+          .replace(',', '.')
+      )
 
-if (
-  !amount ||
-  normalizedAmount <= 0
-) {
+    if (
+      !amount ||
+      normalizedAmount <= 0
+    ) {
       toast.error(
         'Informe um valor válido'
       )
@@ -174,113 +180,118 @@ if (
     try {
       setLoading(true)
 
-const amountNumber =
-  normalizedAmount
+      const amountNumber =
+        normalizedAmount
 
-if (
-  type === 'expense' &&
-  installment &&
-  Number(
-    installmentCount
-  ) > 1
-) {
+      if (
+        type === 'expense' &&
+        installment &&
+        Number(
+          installmentCount
+        ) > 1
+      ) {
 
-  const totalCents =
-    Math.round(
-      amountNumber * 100
-    )
+        const totalCents =
+          Math.round(
+            amountNumber * 100
+          )
 
-  const count =
-    Number(
-      installmentCount
-    )
+        const count =
+          Number(
+            installmentCount
+          )
 
-  const baseInstallment =
-    Math.floor(
-      totalCents / count
-    )
+        const baseInstallment =
+          Math.floor(
+            totalCents / count
+          )
 
-  const remainder =
-    totalCents % count
+        const remainder =
+          totalCents % count
 
-  for (
-    let i = 0;
-    i < count;
-    i++
-  ) {
+        for (
+          let i = 0;
+          i < count;
+          i++
+        ) {
 
-    const installmentValue =
-      (
-        baseInstallment +
-        (i === 0
-          ? remainder
-          : 0)
-      ) / 100
+          const installmentValue =
+            (
+              baseInstallment +
+              (i === 0
+                ? remainder
+                : 0)
+            ) / 100
 
-   await createTransaction({
-  user_id: user.id,
+          await createTransaction({
+            user_id: user.id,
 
-  type,
+            type,
 
-  amount:
-    installmentValue,
+            amount:
+              installmentValue,
 
-  title: `${title} ${
-    i + 1
-  }/${count}`,
+            title: `${title} ${i + 1
+              }/${count}`,
 
-  category:
-    primaryCategory,
+            category:
+              primaryCategory,
 
-  subcategory:
-    secondaryCategory,
+            subcategory:
+              secondaryCategory,
 
-  transaction_date:
-    addMonths(
-      transactionDate,
-      i
-    ),
+            transaction_date:
+              addMonths(
+                transactionDate,
+                i
+              ),
 
-  is_installment: true,
-})
-  }
+            is_credit_card:
+              isCreditCard,
 
-} else {
+            is_installment: true,
+          })
+        }
 
-  await createTransaction({
-  user_id: user.id,
+      } else {
 
-  type,
+        await createTransaction({
+          user_id: user.id,
 
-  amount: amountNumber,
+          type,
 
-  title,
+          amount: amountNumber,
 
-  category:
-    type === 'income'
-      ? incomeCategory
-      : primaryCategory,
+          title,
 
-  subcategory:
-    type === 'expense'
-      ? secondaryCategory
-      : null,
+          category:
+            type === 'income'
+              ? incomeCategory
+              : primaryCategory,
 
-  transaction_date:
-    transactionDate,
+          subcategory:
+            type === 'expense'
+              ? secondaryCategory
+              : null,
 
-  is_installment: false,
-})
-}
+          transaction_date:
+            transactionDate,
+
+          is_credit_card:
+            isCreditCard,
+
+          is_installment: false,
+        })
+      }
 
       setTitle('')
       setAmount('')
       setInstallment(false)
       setInstallmentCount('')
-      
-requestAnimationFrame(() => {
-  amountInputRef.current?.focus()
-})
+
+      requestAnimationFrame(() => {
+        amountInputRef.current?.focus()
+      })
       toast.success(
         type === 'income'
           ? 'Receita adicionada'
@@ -298,26 +309,26 @@ requestAnimationFrame(() => {
     }
   }
 
-const incomeCategories =
-  categories.filter(
-    (category) =>
-      category.type ===
-      'income'
-  )
+  const incomeCategories =
+    categories.filter(
+      (category) =>
+        category.type ===
+        'income'
+    )
 
-const expenseCategories =
-  categories.filter(
-    (category) =>
-      category.type ===
-      'expense'
-  )
+  const expenseCategories =
+    categories.filter(
+      (category) =>
+        category.type ===
+        'expense'
+    )
 
-const subcategories =
-  categories.filter(
-    (category) =>
-      category.type ===
-      'subcategory'
-  )
+  const subcategories =
+    categories.filter(
+      (category) =>
+        category.type ===
+        'subcategory'
+    )
 
   return (
     <form
@@ -331,16 +342,15 @@ const subcategories =
       <div className="mb-6 flex rounded-2xl bg-zinc-100 p-1">
         <button
           type="button"
-         onClick={() =>
-  handleTypeChange(
-    'income'
-  )
-}
-          className={`flex-1 rounded-xl px-4 py-2 text-sm font-medium transition ${
-            type === 'income'
-              ? 'bg-white text-emerald-600 shadow'
-              : 'text-zinc-500'
-          }`}
+          onClick={() =>
+            handleTypeChange(
+              'income'
+            )
+          }
+          className={`flex-1 rounded-xl px-4 py-2 text-sm font-medium transition ${type === 'income'
+            ? 'bg-white text-emerald-600 shadow'
+            : 'text-zinc-500'
+            }`}
         >
           Receita
         </button>
@@ -350,11 +360,10 @@ const subcategories =
           onClick={() =>
             setType('expense')
           }
-          className={`flex-1 rounded-xl px-4 py-2 text-sm font-medium transition ${
-            type === 'expense'
-              ? 'bg-white text-red-500 shadow'
-              : 'text-zinc-500'
-          }`}
+          className={`flex-1 rounded-xl px-4 py-2 text-sm font-medium transition ${type === 'expense'
+            ? 'bg-white text-red-500 shadow'
+            : 'text-zinc-500'
+            }`}
         >
           Despesa
         </button>
@@ -362,64 +371,64 @@ const subcategories =
 
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
-  <div>
-    <label className="mb-2 block text-sm font-medium text-zinc-700">
-      Valor (R$)
-    </label>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-zinc-700">
+              Valor (R$)
+            </label>
 
-    <input
-  ref={amountInputRef}
-  inputMode="numeric"
-      type="text"
-      value={amount}
-      onChange={(e) => {
+            <input
+              ref={amountInputRef}
+              inputMode="numeric"
+              type="text"
+              value={amount}
+              onChange={(e) => {
 
-  const digits =
-    e.target.value.replace(
-      /\D/g,
-      ''
-    )
+                const digits =
+                  e.target.value.replace(
+                    /\D/g,
+                    ''
+                  )
 
-  if (!digits) {
-    setAmount('')
-    return
-  }
+                if (!digits) {
+                  setAmount('')
+                  return
+                }
 
-  const number =
-    Number(digits) / 100
+                const number =
+                  Number(digits) / 100
 
-  setAmount(
-    number.toLocaleString(
-      'pt-BR',
-      {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }
-    )
-  )
-}}
-      className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
-      placeholder="0,00"
-    />
-  </div>
+                setAmount(
+                  number.toLocaleString(
+                    'pt-BR',
+                    {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }
+                  )
+                )
+              }}
+              className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
+              placeholder="0,00"
+            />
+          </div>
 
-  <div>
-    <label className="mb-2 block text-sm font-medium text-zinc-700">
-      Data
-    </label>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-zinc-700">
+              Data
+            </label>
 
-    <input
-      type="date"
-      value={transactionDate}
-      onChange={(e) =>
-        setTransactionDate(
-          e.target.value
-        )
-      }
-      className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
-    />
-  </div>
-</div>
+            <input
+              type="date"
+              value={transactionDate}
+              onChange={(e) =>
+                setTransactionDate(
+                  e.target.value
+                )
+              }
+              className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
+            />
+          </div>
+        </div>
 
         <div>
           <label className="mb-2 block text-sm font-medium text-zinc-700">
@@ -536,68 +545,101 @@ const subcategories =
               </select>
             </div>
 
-<div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+            <div className="grid gap-4 md:grid-cols-2">
 
-  <div className="flex items-center gap-3">
+              <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
 
-    <button
-      type="button"
-      onClick={() =>
-        setInstallment(
-          !installment
-        )
-      }
-      className={`relative h-7 w-12 rounded-full transition ${
-        installment
-          ? 'bg-violet-600'
-          : 'bg-zinc-300'
-      }`}
-    >
+                <div className="flex items-center gap-3">
 
-      <span
-        className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
-          installment
-            ? 'left-6'
-            : 'left-1'
-        }`}
-      />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInstallment(
+                        !installment
+                      )
+                    }
+                    className={`relative h-7 w-12 rounded-full transition ${installment
+                      ? 'bg-violet-600'
+                      : 'bg-zinc-300'
+                      }`}
+                  >
 
-    </button>
+                    <span
+                      className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${installment
+                        ? 'left-6'
+                        : 'left-1'
+                        }`}
+                    />
 
-    <span className="text-sm font-medium text-zinc-700">
-      Despesa Parcelada
-    </span>
+                  </button>
 
-  </div>
+                  <span className="text-sm font-medium text-zinc-700">
+                    Despesa Parcelada
+                  </span>
 
-  {installment && (
+                </div>
 
-    <div className="mt-4 flex items-center gap-3">
+                {installment && (
 
-  <label className="text-sm font-medium text-zinc-700">
-    Nº de parcelas
-  </label>
+                  <div className="mt-4 flex items-center gap-3">
 
-  <input
-    type="number"
-    min="2"
-    required={installment}
-    value={installmentCount}
-    onChange={(e) =>
-      setInstallmentCount(
-        e.target.value
-      )
-    }
-    placeholder="Ex: 3"
-    className="h-10 w-28 rounded-xl border border-zinc-200 px-4 outline-none transition focus:border-violet-500"
-  />
+                    <label className="text-sm font-medium text-zinc-700">
+                      Nº de parcelas
+                    </label>
 
-</div>
+                    <input
+                      type="number"
+                      min="2"
+                      required={installment}
+                      value={installmentCount}
+                      onChange={(e) =>
+                        setInstallmentCount(
+                          e.target.value
+                        )
+                      }
+                      placeholder="Ex: 3"
+                      className="h-10 w-28 rounded-xl border border-zinc-200 px-4 outline-none transition focus:border-violet-500"
+                    />
+                  </div>
 
-  )}
+                )}
 
-</div>
+              </div>
+              <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
 
+                <div className="flex items-center gap-3">
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setIsCreditCard(
+                        !isCreditCard
+                      )
+                    }
+                    className={`relative h-7 w-12 rounded-full transition ${isCreditCard
+                      ? 'bg-violet-600'
+                      : 'bg-zinc-300'
+                      }`}
+                  >
+
+                    <span
+                      className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${isCreditCard
+                        ? 'left-6'
+                        : 'left-1'
+                        }`}
+                    />
+
+                  </button>
+
+                  <span className="text-sm font-medium text-zinc-700">
+                    Compra realizada no Crédito
+                  </span>
+
+                </div>
+
+              </div>
+
+            </div>
           </>
         )}
 

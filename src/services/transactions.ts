@@ -19,6 +19,8 @@ export type CreateTransactionDTO = {
 
   transaction_date: string
 
+  is_credit_card?: boolean
+
   is_installment?: boolean
 
   installment_current?: number | null
