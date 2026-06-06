@@ -3,21 +3,16 @@ import {
   useEffect,
 } from 'react'
 
-import {
-  Wallet,
-  TrendingUp,
-  TrendingDown,
-} from 'lucide-react'
-
 import { MainLayout } from '../layouts/MainLayout'
-
-import { SummaryCard } from '../components/dashboard/SummaryCard'
 
 import { TransactionForm } from '../components/dashboard/TransactionForm'
 
 import { TransactionList } from '../components/dashboard/TransactionList'
 
 import { ExpenseCategoryChart } from '../components/charts/ExpenseCategoryChart'
+
+import { BalanceHero }
+  from '../components/dashboard/BalanceHero'
 
 import { SubcategoryChart } from '../components/charts/SubcategoryChart'
 
@@ -36,18 +31,6 @@ import {
   getTransactions,
 } from '../services/transactions'
 
-function formatBRL(
-  value: number
-) {
-  return new Intl.NumberFormat(
-    'pt-BR',
-    {
-      style: 'currency',
-      currency: 'BRL',
-    }
-  ).format(value)
-}
-
 export function DashboardPage() {
 
   const [
@@ -56,9 +39,9 @@ export function DashboardPage() {
   ] = useState(0)
 
   const [
-  transactions,
-  setTransactions,
-] = useState<any[]>([])
+    transactions,
+    setTransactions,
+  ] = useState<any[]>([])
 
   const [
     showValues,
@@ -70,59 +53,57 @@ export function DashboardPage() {
     setSelectedYear,
   ] = useState(new Date().getFullYear())
 
-    const {
-  data: monthlyData,
-  availableYears:
+  const {
+    data: monthlyData,
+    availableYears:
     availableChartYears,
-} = useMonthlyChart(
+  } = useMonthlyChart(
     refreshTrigger,
     selectedYear
   )
 
-useEffect(() => {
+  useEffect(() => {
 
-  if (
-    availableChartYears.length > 0 &&
-    !availableChartYears.includes(
-      selectedYear
-    )
-  ) {
+    if (
+      availableChartYears.length > 0 &&
+      !availableChartYears.includes(
+        selectedYear
+      )
+    ) {
 
-    setSelectedYear(
-      availableChartYears[0]
-    )
+      setSelectedYear(
+        availableChartYears[0]
+      )
 
-  }
+    }
 
-}, [
-  availableChartYears,
-  selectedYear,
-])
+  }, [
+    availableChartYears,
+    selectedYear,
+  ])
 
   const {
-    income,
-    expense,
     total,
   } = useDashboardSummary(
     refreshTrigger
   )
 
-useEffect(() => {
+  useEffect(() => {
 
-  async function loadTransactions() {
+    async function loadTransactions() {
 
-    const data =
-      await getTransactions()
+      const data =
+        await getTransactions()
 
-    setTransactions(
-      data || []
-    )
+      setTransactions(
+        data || []
+      )
 
-  }
+    }
 
-  loadTransactions()
+    loadTransactions()
 
-}, [refreshTrigger])
+  }, [refreshTrigger])
 
   function handleRefresh() {
     setRefreshTrigger(
@@ -131,65 +112,37 @@ useEffect(() => {
   }
 
   return (
-    <MainLayout>
+    <MainLayout
 
-      <div className="grid gap-6 md:grid-cols-4">
-        <SummaryCard
-          title="Saldo Bancário"
-          value={formatBRL(0)}
-          icon={Wallet}
-          color="text-violet-500"
-          editable
-          showValues={showValues}
-          setShowValues={setShowValues}
+      headerContent={
 
-        />
-
-        <SummaryCard
-          title="Receitas"
-          value={formatBRL(income)}
-          icon={TrendingUp}
-          color="text-emerald-500"
+        <BalanceHero
+          total={total}
           showValues={showValues}
           setShowValues={setShowValues}
         />
 
-        <SummaryCard
-          title="Despesas"
-          value={formatBRL(expense)}
-          icon={TrendingDown}
-          color="text-red-500"
-          showValues={showValues}
-          setShowValues={setShowValues}
-        />
+      }
 
-        <SummaryCard
-          title="Saldo Total"
-          value={formatBRL(total)}
-          icon={Wallet}
-          highlight
-          showValues={showValues}
-          setShowValues={setShowValues}
-        />
+    >
+
+      <div className="mt-2 grid gap-6 lg:grid-cols-2">
+
+        <div className="min-w-0">
+          <ExpenseCategoryChart
+            title="Divisão 50/30/20"
+            transactions={transactions}
+          />
+        </div>
+
+        <div className="min-w-0">
+          <SubcategoryChart
+            title="Despesas por Categoria"
+            transactions={transactions}
+          />
+        </div>
+
       </div>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-
-  <div className="min-w-0">
-    <ExpenseCategoryChart
-      title="Divisão 50/30/20"
-      transactions={transactions}
-    />
-  </div>
-
-  <div className="min-w-0">
-    <SubcategoryChart
-      title="Despesas por Categoria"
-      transactions={transactions}
-    />
-  </div>
-
-</div>
       <div className="mt-8 min-w-0">
         <MonthlyChart
           data={monthlyData}
@@ -199,9 +152,9 @@ useEffect(() => {
           setSelectedYear={
             setSelectedYear
           }
-         availableYears={
-  availableChartYears
-}
+          availableYears={
+            availableChartYears
+          }
         />
       </div>
 

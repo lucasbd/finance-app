@@ -10,10 +10,13 @@ type Props = {
   setSidebarOpen: React.Dispatch<
     React.SetStateAction<boolean>
   >
+
+  children?: React.ReactNode
 }
 
 export function Header({
   setSidebarOpen,
+  children,
 }: Props) {
 
   const {
@@ -27,7 +30,7 @@ export function Header({
 
   return (
     <header className="border-b border-zinc-200 bg-white/80 backdrop-blur">
-      <div className="flex items-center justify-between px-8 py-5">
+      <div className="flex items-center justify-between px-8 py-2">
 
         <div className="flex items-center gap-4">
 
@@ -44,18 +47,26 @@ export function Header({
             <Wallet size={28} />
           </div>
 
-          <div>
-            <h1 className="text-3xl font-bold text-zinc-900">
-              Finance-app
-            </h1>
+          <div className="flex items-center gap-6">
 
-            <p className="text-sm text-zinc-500">
-              Olá,{' '}
-              {
-                user?.user_metadata
-                  ?.full_name
-              }
-            </p>
+            <div>
+
+              <h1 className="text-3xl font-bold text-zinc-900">
+                Finance-app
+              </h1>
+
+              <p className="text-sm text-zinc-500">
+                Olá,{' '}
+                {
+                  user?.user_metadata
+                    ?.full_name
+                }
+              </p>
+
+            </div>
+
+            {children}
+
           </div>
 
         </div>
