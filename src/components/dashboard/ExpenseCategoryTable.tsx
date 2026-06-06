@@ -108,12 +108,15 @@ export function ExpenseCategoryTable() {
 
 
 
- const [
-  selectedMonth,
-  setSelectedMonth,
-] = useState('')
+  const [
+    selectedMonth,
+    setSelectedMonth,
+  ] = useState('')
 
-
+  const [
+    selectedYear,
+    setSelectedYear,
+  ] = useState('')
 
 
   useEffect(() => {
@@ -148,47 +151,88 @@ export function ExpenseCategoryTable() {
 
   }, [selectedMonth])
 
-const availableMonths = [
-  ...new Set(
-    transactions
-      .filter(
-        (transaction) =>
-          transaction.transaction_date
+  const availableYears = [
+    ...new Set(
+      transactions
+        .filter(
+          (transaction) =>
+            transaction.transaction_date
+        )
+        .map(
+          (transaction) =>
+            transaction.transaction_date.split(
+              '-'
+            )[0]
+        )
+    ),
+  ].sort(
+    (a, b) =>
+      b.localeCompare(a)
+  )
+
+  const availableMonths =
+    selectedYear
+      ? [
+        ...new Set(
+          transactions
+            .filter(
+              (
+                transaction
+              ) =>
+                transaction.transaction_date.startsWith(
+                  selectedYear
+                )
+            )
+            .map(
+              (
+                transaction
+              ) =>
+                transaction.transaction_date.split(
+                  '-'
+                )[1]
+            )
+        ),
+      ].sort(
+        (a, b) =>
+          b.localeCompare(a)
       )
-      .map(
-        (transaction) => {
+      : []
 
-          const [
-            year,
-            month,
-          ] = transaction.transaction_date
-            .split('-')
+  useEffect(() => {
 
-          return `${year}-${month}`
-        }
+    if (
+      availableYears.length > 0 &&
+      !selectedYear
+    ) {
+
+      setSelectedYear(
+        availableYears[0]
       )
-  ),
-].sort(
-  (a, b) =>
-    b.localeCompare(a)
-)
 
-useEffect(() => {
+    }
 
-  if (
-    availableMonths.length > 0 &&
-    !selectedMonth
-  ) {
+  }, [
+    availableYears,
+    selectedYear,
+  ])
 
-    setSelectedMonth(
-      availableMonths[0]
-    )
-  }
+  useEffect(() => {
 
-}, [
-  availableMonths,
-  selectedMonth,
-])
+    if (
+      availableMonths.length > 0 &&
+      !selectedMonth
+    ) {
+
+      setSelectedMonth(
+        availableMonths[0]
+      )
+
+    }
+
+  }, [
+    availableMonths,
+    selectedMonth,
+  ])
 
   const filteredTransactions =
     transactions.filter(
@@ -213,11 +257,10 @@ useEffect(() => {
         ] = transaction.transaction_date
           .split('-')
 
-        const transactionMonth =
-          `${year}-${month}`
-
         return (
-          transactionMonth ===
+          year ===
+          selectedYear &&
+          month ===
           selectedMonth
         )
 
@@ -311,61 +354,73 @@ useEffect(() => {
           {viewMode ===
             'month' && (
 
-              <select
-                value={
-                  selectedMonth
-                }
-                onChange={(e) =>
-                  setSelectedMonth(
-                    e.target.value
-                  )
-                }
-                className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none"
-              >
+              <div className="flex gap-3">
 
-                {availableMonths.map(
-                  (month) => {
+  <select
+    value={
+      selectedYear
+    }
+    onChange={(e) =>
+      setSelectedYear(
+        e.target.value
+      )
+    }
+    className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none"
+  >
 
-                    const [
-                      year,
-                      monthNumber,
-                    ] =
-                      month.split(
-                        '-'
-                      )
+    {availableYears.map(
+      (year) => (
 
-                    const formatted =
-                      new Date(
-                        Number(
-                          year
-                        ),
-                        Number(
-                          monthNumber
-                        ) - 1
-                      ).toLocaleDateString(
-                        'pt-BR',
-                        {
-                          month:
-                            'long',
-                          year:
-                            'numeric',
-                        }
-                      )
+        <option
+          key={year}
+          value={year}
+        >
+          {year}
+        </option>
 
-                    return (
-                      <option
-                        key={month}
-                        value={month}
-                      >
-                        {
-                          formatted
-                        }
-                      </option>
-                    )
-                  }
-                )}
+      )
+    )}
 
-              </select>
+  </select>
+
+  <select
+    value={
+      selectedMonth
+    }
+    onChange={(e) =>
+      setSelectedMonth(
+        e.target.value
+      )
+    }
+    className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none"
+  >
+
+    {availableMonths.map(
+      (month) => (
+
+        <option
+          key={month}
+          value={month}
+        >
+
+          {new Date(
+            2000,
+            Number(month) - 1
+          ).toLocaleDateString(
+            'pt-BR',
+            {
+              month: 'long',
+            }
+          )}
+
+        </option>
+
+      )
+    )}
+
+  </select>
+
+</div>
             )}
 
         </div>
