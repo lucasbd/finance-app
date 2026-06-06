@@ -1,5 +1,5 @@
 import { Link }
-from 'react-router-dom'
+  from 'react-router-dom'
 
 import {
   LayoutDashboard,
@@ -10,12 +10,16 @@ import {
 } from 'lucide-react'
 
 import { useState }
-from 'react'
+  from 'react'
 
 import {
   ContactModal,
 }
-from './ContactModal'
+  from './ContactModal'
+
+import {
+  APP_VERSION,
+} from '../config/version'
 
 type Props = {
   open: boolean
@@ -30,29 +34,27 @@ export function Sidebar({
   setOpen,
 }: Props) {
 
-const [
-  showContactModal,
-  setShowContactModal,
-] = useState(false)
+  const [
+    showContactModal,
+    setShowContactModal,
+  ] = useState(false)
 
 
   return (
     <>
       <div
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
-          open
+        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${open
             ? 'opacity-100'
             : 'pointer-events-none opacity-0'
-        }`}
+          }`}
       />
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-zinc-200 bg-white transition-transform duration-300 ${
-          open
+        className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-zinc-200 bg-white transition-transform duration-300 ${open
             ? 'translate-x-0'
             : '-translate-x-full'
-        }`}
+          }`}
       >
         <div className="flex items-center justify-between border-b border-zinc-200 p-6">
           <div>
@@ -75,16 +77,16 @@ const [
 
         <nav className="flex-1 space-y-2 p-4">
           <Link
-  to="/dashboard"
-  onClick={() => setOpen(false)}
-  className="flex w-full items-center gap-3 rounded-2xl bg-violet-100 px-4 py-3 font-medium text-violet-700"
->
-  <LayoutDashboard size={20} />
+            to="/dashboard"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-3 rounded-2xl bg-violet-100 px-4 py-3 font-medium text-violet-700"
+          >
+            <LayoutDashboard size={20} />
 
-  Dashboard
-</Link>
+            Dashboard
+          </Link>
 
-{/*
+          {/*
 <Link
   to="/reports"
   onClick={() => setOpen(false)}
@@ -97,60 +99,71 @@ const [
 
 */}
 
-<Link
-  to="/exports"
-  onClick={() => setOpen(false)}
-  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
->
-  <Download size={20} />
+          <Link
+            to="/exports"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
+          >
+            <Download size={20} />
 
-  Exportações
-</Link>
+            Exportações
+          </Link>
 
-<Link
-  to="/settings"
-  onClick={() => setOpen(false)}
-  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
->
-  <Settings size={20} />
+          <Link
+            to="/settings"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
+          >
+            <Settings size={20} />
 
-  Configurações
-</Link>
+            Configurações
+          </Link>
 
-<div className="my-4 border-t border-zinc-200" />
+          <div className="my-4 border-t border-zinc-200" />
 
-<button
-  type="button"
-  onClick={() => {
+          <button
+            type="button"
+            onClick={() => {
 
-    setOpen(false)
+              setOpen(false)
 
-    setShowContactModal(
-      true
-    )
+              setShowContactModal(
+                true
+              )
 
-  }}
-  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100 hover:text-violet-600"
->
-  <Mail size={20} />
+            }}
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100 hover:text-violet-600"
+          >
+            <Mail size={20} />
 
-  Contato
-</button>
-          
+            Contato
+          </button>
+
         </nav>
-</aside>
 
-<ContactModal
-  open={
-    showContactModal
-  }
-  onClose={() =>
-    setShowContactModal(
-      false
-    )
-  }
-/>
+        <div className="border-t border-zinc-200 p-4">
+          <p className="text-center text-xs text-zinc-400">
+            Finance App
+          </p>
 
-</>
-)
+          <p className="mt-1 text-center text-xs font-medium text-zinc-500">
+            {APP_VERSION}
+          </p>
+        </div>
+
+      </aside>
+
+      <ContactModal
+        open={
+          showContactModal
+        }
+        onClose={() =>
+          setShowContactModal(
+            false
+          )
+        }
+      />
+    </>
+  )
 }
+
