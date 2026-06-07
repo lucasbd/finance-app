@@ -223,9 +223,31 @@ export function ExpenseCategoryTable() {
       !selectedMonth
     ) {
 
-      setSelectedMonth(
-        availableMonths[0]
-      )
+      const currentMonth =
+        String(
+          new Date().getMonth() + 1
+        ).padStart(
+          2,
+          '0'
+        )
+
+      if (
+        availableMonths.includes(
+          currentMonth
+        )
+      ) {
+
+        setSelectedMonth(
+          currentMonth
+        )
+
+      } else {
+
+        setSelectedMonth(
+          availableMonths[0]
+        )
+
+      }
 
     }
 
@@ -356,71 +378,71 @@ export function ExpenseCategoryTable() {
 
               <div className="flex flex-col gap-3 sm:flex-row">
 
-  <select
-    value={
-      selectedYear
-    }
-    onChange={(e) =>
-      setSelectedYear(
-        e.target.value
-      )
-    }
-    className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none sm:w-auto"
-  >
+                <select
+                  value={
+                    selectedYear
+                  }
+                  onChange={(e) =>
+                    setSelectedYear(
+                      e.target.value
+                    )
+                  }
+                  className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none sm:w-auto"
+                >
 
-    {availableYears.map(
-      (year) => (
+                  {availableYears.map(
+                    (year) => (
 
-        <option
-          key={year}
-          value={year}
-        >
-          {year}
-        </option>
+                      <option
+                        key={year}
+                        value={year}
+                      >
+                        {year}
+                      </option>
 
-      )
-    )}
+                    )
+                  )}
 
-  </select>
+                </select>
 
-  <select
-    value={
-      selectedMonth
-    }
-    onChange={(e) =>
-      setSelectedMonth(
-        e.target.value
-      )
-    }
-    className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none sm:w-auto"
-  >
+                <select
+                  value={
+                    selectedMonth
+                  }
+                  onChange={(e) =>
+                    setSelectedMonth(
+                      e.target.value
+                    )
+                  }
+                  className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none sm:w-auto"
+                >
 
-    {availableMonths.map(
-      (month) => (
+                  {availableMonths.map(
+                    (month) => (
 
-        <option
-          key={month}
-          value={month}
-        >
+                      <option
+                        key={month}
+                        value={month}
+                      >
 
-          {new Date(
-            2000,
-            Number(month) - 1
-          ).toLocaleDateString(
-            'pt-BR',
-            {
-              month: 'long',
-            }
-          )}
+                        {new Date(
+                          2000,
+                          Number(month) - 1
+                        ).toLocaleDateString(
+                          'pt-BR',
+                          {
+                            month: 'long',
+                          }
+                        )}
 
-        </option>
+                      </option>
 
-      )
-    )}
+                    )
+                  )}
 
-  </select>
+                </select>
 
-</div>
+              </div>
             )}
 
         </div>

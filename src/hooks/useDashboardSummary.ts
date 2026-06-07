@@ -9,7 +9,8 @@ type Summary = {
 }
 
 export function useDashboardSummary(
-  refreshTrigger: number
+  refreshTrigger: number,
+  selectedYear?: number
 ) {
   const [summary, setSummary] =
     useState<Summary>({
@@ -24,8 +25,36 @@ export function useDashboardSummary(
         const transactions =
           await getTransactions()
 
+        if (!transactions) {
+          return
+        }
+
+        const filteredTransactions =
+          selectedYear
+
+            ? transactions.filter(
+              (transaction) => {
+
+                if (
+                  !transaction.transaction_date
+                ) {
+                  return false
+                }
+
+                return (
+                  Number(
+                    transaction.transaction_date
+                      .split('-')[0]
+                  ) === selectedYear
+                )
+
+              }
+            )
+
+            : transactions
+
         const income =
-          transactions
+          filteredTransactions
             .filter(
               (transaction) =>
                 transaction.type ===
@@ -41,7 +70,7 @@ export function useDashboardSummary(
             )
 
         const expense =
-          transactions
+          filteredTransactions
             .filter(
               (transaction) =>
                 transaction.type ===
@@ -68,7 +97,8 @@ export function useDashboardSummary(
     }
 
     loadSummary()
-  }, [refreshTrigger])
+  }, [refreshTrigger,
+    selectedYear,])
 
   return summary
 }

@@ -11,7 +11,7 @@ type ChartData = {
   month: string
 
   [key: string]:
-    string | number
+  string | number
 }
 
 const MONTHS = [
@@ -29,7 +29,7 @@ const MONTHS = [
   'Dez',
 ]
 
-export function useReportsChart() {
+export function useReportsChart(selectedYear: number) {
 
   const [
     data,
@@ -127,16 +127,20 @@ export function useReportsChart() {
                         transaction
                       ) => {
 
-                        const date =
-                          new Date(
-                            transaction.transaction_date
-                          )
+                        const [
+                          year,
+                          month,
+                        ] =
+                          transaction.transaction_date
+                            .split('-')
 
                         return (
                           transaction.subcategory ===
-                            category &&
-                          date.getMonth() ===
-                            index
+                          category &&
+                          Number(month) - 1 ===
+                          index &&
+                          Number(year) ===
+                          selectedYear
                         )
 
                       }
@@ -173,7 +177,7 @@ export function useReportsChart() {
 
     loadData()
 
-  }, [])
+  }, [selectedYear])
 
   return data
 
