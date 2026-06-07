@@ -106,7 +106,7 @@ onDelete,
 
     <div className="rounded-2xl border border-zinc-200">
 
-      <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
+      <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200">
 
         <div>
 
@@ -129,7 +129,7 @@ onDelete,
 
   onAdd?.()
 }}
-          className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
+          className="flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
         >
 
           <Plus className="h-4 w-4" />
@@ -140,9 +140,106 @@ onDelete,
 
       </div>
 
-      <div className="overflow-x-auto">
+<div className="space-y-3 md:hidden">
 
-        <table className="w-full">
+  {categories.map((category) => (
+
+    <div
+      key={category.id}
+      className="rounded-2xl border border-zinc-200 p-4"
+    >
+
+      <div className="mb-3">
+
+        {editingCategory === category.id ? (
+
+          <input
+            value={editingValue}
+            onChange={(e) =>
+              onEditChange?.(
+                e.target.value
+              )
+            }
+            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
+          />
+
+        ) : (
+
+          <h4 className="font-medium text-zinc-900">
+            {category.label}
+          </h4>
+
+        )}
+
+      </div>
+
+      <div className="mb-4">
+
+        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+          Ativa
+        </span>
+
+      </div>
+
+      <div className="flex justify-end gap-2">
+
+        {editingCategory === category.id ? (
+
+          <>
+
+            <button
+              onClick={onEditCancel}
+              className="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100"
+            >
+              Cancelar
+            </button>
+
+            <button
+              onClick={onEditSave}
+              className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
+            >
+              Salvar
+            </button>
+
+          </>
+
+        ) : (
+
+          <>
+
+            <button
+              onClick={() =>
+                onEdit?.(category)
+              }
+              className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+
+            <button
+              onClick={() =>
+                onDelete?.(category)
+              }
+              className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+
+          </>
+
+        )}
+
+      </div>
+
+    </div>
+
+  ))}
+
+</div>
+
+      <div className="hidden w-full overflow-x-auto md:block">
+
+        <table className="w-full min-w-[420px]">
 
           <thead className="bg-zinc-50">
 
