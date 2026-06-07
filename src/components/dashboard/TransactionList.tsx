@@ -301,7 +301,7 @@ export function TransactionList({
 
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm">
-      <div className="mb-6 flex flex-col gap-4">
+      <div className="mb-6 space-y-4">
         <h2 className="text-2xl font-bold">
           Histórico
           {
@@ -418,9 +418,8 @@ export function TransactionList({
 
             </div>
           )}
-        </div>
 
-        <div className="flex flex-wrap rounded-2xl bg-zinc-100 p-1">
+<div className="flex flex-wrap rounded-2xl bg-zinc-100 p-1">
           <button
             onClick={() =>
               setFilter('all')
@@ -457,6 +456,10 @@ export function TransactionList({
             Despesas
           </button>
         </div>
+
+        </div>
+
+        
       </div>
 
       <div className="space-y-4">
