@@ -309,13 +309,13 @@ export function ExpenseCategoryTable() {
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm">
 
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 
         <h2 className="text-2xl font-bold">
           Despesas por Categoria
         </h2>
 
-        <div className="flex items-center gap-4">
+        <div className="flex w-full flex-col gap-3 lg:w-auto lg:flex-row lg:items-center">
 
           <div className="flex rounded-2xl bg-zinc-100 p-1">
 
@@ -354,7 +354,7 @@ export function ExpenseCategoryTable() {
           {viewMode ===
             'month' && (
 
-              <div className="flex gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row">
 
   <select
     value={
@@ -365,7 +365,7 @@ export function ExpenseCategoryTable() {
         e.target.value
       )
     }
-    className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none"
+    className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none sm:w-auto"
   >
 
     {availableYears.map(
@@ -392,7 +392,7 @@ export function ExpenseCategoryTable() {
         e.target.value
       )
     }
-    className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none"
+    className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none sm:w-auto"
   >
 
     {availableMonths.map(

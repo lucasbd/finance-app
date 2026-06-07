@@ -301,7 +301,7 @@ export function TransactionList({
 
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm">
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-6 flex flex-col gap-4">
         <h2 className="text-2xl font-bold">
           Histórico
           {
@@ -325,8 +325,8 @@ export function TransactionList({
           }
         </h2>
 
-        <div className="flex items-center gap-4">
-          <div className="flex rounded-2xl bg-zinc-100 p-1">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="flex flex-wrap rounded-2xl bg-zinc-100 p-1">
             <button
               onClick={() =>
                 setViewMode('all')
@@ -354,7 +354,7 @@ export function TransactionList({
 
           {viewMode === 'month' && (
 
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
 
               <select
                 value={selectedYear}
@@ -363,7 +363,7 @@ export function TransactionList({
                     e.target.value
                   )
                 }
-                className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none transition focus:border-zinc-300"
+                className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none transition focus:border-zinc-300 sm:w-auto"
               >
                 {availableYears.map(
                   (year) => (
@@ -384,7 +384,7 @@ export function TransactionList({
                     e.target.value
                   )
                 }
-                className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium capitalize shadow-sm outline-none transition focus:border-zinc-300"
+                className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none transition focus:border-zinc-300 sm:w-auto"
               >
 
 
@@ -420,7 +420,7 @@ export function TransactionList({
           )}
         </div>
 
-        <div className="flex rounded-2xl bg-zinc-100 p-1">
+        <div className="flex flex-wrap rounded-2xl bg-zinc-100 p-1">
           <button
             onClick={() =>
               setFilter('all')
@@ -464,7 +464,7 @@ export function TransactionList({
           (transaction) => (
             <div
               key={transaction.id}
-              className="flex items-center justify-between rounded-2xl border border-zinc-100 p-4 transition hover:bg-zinc-50"
+              className=" flex flex-col gap-4 rounded-2xl border border-zinc-100 p-4 transition hover:bg-zinc-50 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-4">
                 <div

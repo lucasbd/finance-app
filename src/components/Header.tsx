@@ -30,7 +30,7 @@ export function Header({
 
   return (
     <header className="border-b border-zinc-200 bg-white/80 backdrop-blur">
-      <div className="flex items-center justify-between px-8 py-2">
+      <div className="flex items-center justify-between px-4 sm:px-8 py-2">
 
         <div className="flex items-center gap-4">
 
@@ -47,11 +47,11 @@ export function Header({
             <Wallet size={28} />
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
 
             <div>
 
-              <h1 className="text-3xl font-bold text-zinc-900">
+              <h1 className="text-2xl font-bold text-zinc-900 sm:text-3xl">
                 Finance-app
               </h1>
 
@@ -75,9 +75,11 @@ export function Header({
           onClick={handleLogout}
           className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
         >
-          <LogOut size={18} />
+         <LogOut size={18} />
 
-          Sair
+<span className="hidden sm:inline">
+  Sair
+</span>
         </button>
 
       </div>

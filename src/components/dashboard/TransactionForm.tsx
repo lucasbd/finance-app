@@ -581,7 +581,7 @@ export function TransactionForm({
 
                 {installment && (
 
-                  <div className="mt-4 flex items-center gap-3">
+                  <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
 
                     <label className="text-sm font-medium text-zinc-700">
                       Nº de parcelas
@@ -607,7 +607,7 @@ export function TransactionForm({
               </div>
               <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
 
-                <div className="flex items-center gap-3">
+                <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
 
                   <button
                     type="button"
