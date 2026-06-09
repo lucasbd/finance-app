@@ -3,6 +3,8 @@ import {
   TrendingDown,
   Wallet,
   BarChart3,
+  CheckCheck,
+  Eraser,
 } from 'lucide-react'
 
 import {
@@ -26,6 +28,10 @@ import {
 } from '../services/transactions'
 
 import {
+  buildReportInsights,
+} from '../lib/reports/reportInsights'
+
+import {
   getCategoryLabel,
 } from '../services/categoryHelpers'
 
@@ -33,6 +39,22 @@ import {
   getCategories,
   type Category,
 } from '../services/categories'
+
+import {
+  ReportPeriodFilter,
+} from '../components/reports/ReportPeriodFilter'
+
+import {
+  getPeriodDates,
+} from '../services/reportPeriod'
+
+import type {
+  ReportPeriod,
+} from '../services/reportPeriod'
+
+import {
+  getChartGrouping,
+} from '../services/reportChartGrouping'
 
 import {
   ResponsiveContainer,
@@ -92,31 +114,84 @@ export function ReportsPage() {
   ] = useState<string[]>([])
 
   const [
-    availableYears,
-    setAvailableYears,
-  ] = useState<number[]>([])
+    period,
+    setPeriod,
+  ] = useState<
+    ReportPeriod
+  >('1y')
 
   const [
-    selectedYear,
-    setSelectedYear,
-  ] = useState(0)
+    customStartDate,
+    setCustomStartDate,
+  ] = useState('')
+
+  const [
+    customEndDate,
+    setCustomEndDate,
+  ] = useState('')
+
+  const defaultPeriod =
+    getPeriodDates(
+      period
+    )
+
+  const startDate =
+    period === 'custom'
+
+      ? customStartDate
+
+      : defaultPeriod.startDate
+
+  const endDate =
+    period === 'custom'
+
+      ? customEndDate
+
+      : defaultPeriod.endDate
+
+  const grouping =
+    getChartGrouping(
+      startDate,
+      endDate
+    )
 
   const {
     income,
     expense,
     total,
-  } = useDashboardSummary(0,
-    selectedYear)
+  } = useDashboardSummary(
+    0,
+    startDate,
+    endDate
+  )
 
   const trendData =
     useReportsChart(
-      selectedYear
+      startDate,
+      endDate,
+      grouping
     )
 
   const [
     reportTransactions,
     setReportTransactions,
   ] = useState<any[]>([])
+
+
+  const [
+    allTransactions,
+    setAllTransactions,
+  ] = useState<any[]>(
+    []
+  )
+
+
+  const [
+    initializedCategories,
+    setInitializedCategories,
+  ] = useState(
+    false
+  )
 
   const [
     userCategories,
@@ -131,7 +206,7 @@ export function ReportsPage() {
         key
       ) =>
         key !==
-        'month'
+        'period'
     )
 
   const colorMap =
@@ -162,7 +237,7 @@ export function ReportsPage() {
 
   useEffect(() => {
 
-    async function loadYears() {
+    async function loadTransactions() {
 
       const transactions =
         await getTransactions()
@@ -171,59 +246,9 @@ export function ReportsPage() {
         return
       }
 
-      const years =
-        Array.from(
-
-          new Set(
-
-            transactions
-
-              .filter(
-                (transaction) =>
-                  transaction.transaction_date
-              )
-
-              .map(
-                (transaction) =>
-                  Number(
-                    transaction.transaction_date
-                      .split('-')[0]
-                  )
-              )
-
-          )
-
-        )
-
-          .sort(
-            (a, b) =>
-              b - a
-          )
-
-      setAvailableYears(years)
-
-      if (
-        years.length > 0
-      ) {
-
-        setSelectedYear(
-          years[0]
-        )
-
-      }
-
-    }
-
-    loadYears()
-
-  }, [])
-
-  useEffect(() => {
-
-    async function loadTransactions() {
-
-      const transactions =
-        await getTransactions()
+      setAllTransactions(
+        transactions
+      )
 
       const loadedCategories =
         await getCategories()
@@ -232,18 +257,15 @@ export function ReportsPage() {
         loadedCategories
       )
 
-      if (!transactions) {
-        return
-      }
-
       const filtered =
         transactions.filter(
           (transaction) =>
 
-            Number(
-              transaction.transaction_date
-                .split('-')[0]
-            ) === selectedYear
+            transaction.transaction_date >=
+            startDate &&
+
+            transaction.transaction_date <=
+            endDate
         )
 
       setReportTransactions(
@@ -254,17 +276,23 @@ export function ReportsPage() {
 
     loadTransactions()
 
-  }, [selectedYear])
+  }, [startDate,
+    endDate,
+  ])
 
   useEffect(() => {
 
     if (
       categories.length > 0 &&
-      visibleCategories.length === 0
+      !initializedCategories
     ) {
 
       setVisibleCategories(
         categories
+      )
+
+      setInitializedCategories(
+        true
       )
 
     }
@@ -300,23 +328,21 @@ export function ReportsPage() {
 
   }
 
-  const totalAnnual =
-    reportTransactions
+  function clearCategories() {
 
-      .filter(
-        (transaction) =>
-          transaction.type ===
-          'expense'
-      )
+    setVisibleCategories(
+      []
+    )
 
-      .reduce(
-        (sum, transaction) =>
-          sum +
-          Number(
-            transaction.amount
-          ),
-        0
-      )
+  }
+
+  function selectAllCategories() {
+
+    setVisibleCategories(
+      categories
+    )
+
+  }
 
   const categoryTotals =
     reportTransactions
@@ -349,55 +375,131 @@ export function ReportsPage() {
         >
       )
 
-const rawTopSubcategory =
-  Object.entries(
-    categoryTotals
-  )
-    .sort(
+  const analyticsRows =
+    Object.entries(
+      categoryTotals
+    )
+
+      .map(
+        ([
+          category,
+          total,
+        ]) => {
+
+          const transactionsCount =
+            reportTransactions.filter(
+              (
+                transaction
+              ) =>
+
+                transaction.type ===
+                'expense' &&
+
+                transaction.subcategory ===
+                category
+            ).length
+
+          return {
+
+            key:
+              category,
+
+            category:
+              getCategoryLabel(
+                userCategories,
+                category
+              ),
+
+            average:
+              transactionsCount > 0
+
+                ? Number(
+                  total
+                ) /
+                transactionsCount
+
+                : 0,
+
+            total:
+              Number(
+                total
+              ),
+
+          }
+
+        }
+      )
+
+      .sort(
+        (
+          a,
+          b
+        ) =>
+          b.total -
+          a.total
+      )
+
+      .slice(
+        0,
+        5
+      )
+
+  const reportInsights =
+    buildReportInsights(
+      allTransactions
+    )
+
+  const totalExpenses =
+    analyticsRows.reduce(
       (
-        a,
-        b
+        sum,
+        item
       ) =>
-        Number(
-          b[1]
-        ) -
-        Number(
-          a[1]
-        )
-    )[0]?.[0] || ''
 
-const topSubcategory =
-  getCategoryLabel(
-    userCategories,
-    rawTopSubcategory
-  )
+        sum +
+        item.total,
 
-  const monthsUsed =
-    new Set(
+      0
+    )
 
-      reportTransactions
+  const topCategory =
+    analyticsRows[0] || null
 
-        .filter(
-          (transaction) =>
-            transaction.type ===
-            'expense'
-        )
 
-        .map(
-          (transaction) =>
-            transaction.transaction_date
-              .split('-')[1]
-        )
+  const insights =
 
-    ).size
+    topCategory
 
-  const monthlyAverage =
-    monthsUsed > 0
+      ? [
 
-      ? totalAnnual /
-      monthsUsed
+        {
+          title:
+            'Maior subcategoria',
 
-      : 0
+          description:
+
+            `${topCategory.category} foi a principal subcategoria do período selecionado.`
+
+        },
+
+        {
+          title:
+            'Participação',
+
+          description:
+
+            `${(
+              topCategory.total /
+              totalExpenses *
+              100
+            ).toFixed(0)}% das despesas estão concentradas nela nesse período.`
+
+        },
+
+      ]
+
+      : []
+
 
   return (
     <MainLayout>
@@ -416,30 +518,48 @@ const topSubcategory =
               Acompanhe tendências e evolução financeira
             </p>
 
-          </div>
+            <div className="mt-4">
 
-          <select
-            value={selectedYear}
-            onChange={(e) =>
-              setSelectedYear(
-                Number(
-                  e.target.value
+              <ReportPeriodFilter
+                period={period}
+                setPeriod={setPeriod}
+              />
+
+              {
+                period === 'custom' && (
+
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+
+                    <input
+                      type="date"
+                      value={customStartDate}
+                      onChange={(e) =>
+                        setCustomStartDate(
+                          e.target.value
+                        )
+                      }
+                      className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 shadow-sm"
+                    />
+
+                    <input
+                      type="date"
+                      value={customEndDate}
+                      onChange={(e) =>
+                        setCustomEndDate(
+                          e.target.value
+                        )
+                      }
+                      className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 shadow-sm"
+                    />
+
+                  </div>
+
                 )
-              )
-            }
-            className="h-11 rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none transition"
-          >
-            {availableYears.map(
-              (year) => (
-                <option
-                  key={year}
-                  value={year}
-                >
-                  {year}
-                </option>
-              )
-            )}
-          </select>
+              }
+
+            </div>
+
+          </div>
 
         </div>
 
@@ -544,29 +664,86 @@ const topSubcategory =
               Insights Financeiros
             </h2>
 
-            <div className="mt-6 space-y-4">
+            <div className="mt-6">
 
-              <div className="rounded-2xl bg-zinc-50 p-4">
+              <div className="rounded-2xl bg-zinc-50 p-6">
 
-                <p className="text-sm font-medium text-zinc-700">
-                  Alimentação aumentou
-                </p>
+                {/* Insight fixo */}
 
-                <p className="mt-1 text-sm text-zinc-500">
-                  Seus gastos com alimentação aumentaram 18% este mês.
-                </p>
+                <div>
 
-              </div>
+                  <h3 className="text-lg font-semibold text-zinc-900">
 
-              <div className="rounded-2xl bg-zinc-50 p-4">
+                    {
+                      reportInsights
+                        .currentMonthTopCategory
+                        .title
+                    }
 
-                <p className="text-sm font-medium text-zinc-700">
-                  Transporte reduziu
-                </p>
+                  </h3>
 
-                <p className="mt-1 text-sm text-zinc-500">
-                  Seus gastos com transporte diminuíram 6%.
-                </p>
+                  <p className="mt-2 text-sm text-zinc-500 leading-6">
+
+                    {
+                      reportInsights
+                        .currentMonthTopCategory
+                        .description
+                    }
+
+                  </p>
+
+                </div>
+
+                {/* Demais insights */}
+
+                <div className="mt-8">
+
+                  {
+                    insights.map(
+                      (
+                        insight,
+                        index
+                      ) => (
+
+                        <div
+                          key={
+                            insight.title
+                          }
+                        >
+
+                          {
+
+                            index > 0 && (
+
+                              <div className="mb-8 border-t border-zinc-200" />
+
+                            )
+
+                          }
+
+                          <h3 className="pt-8 text-lg font-semibold text-zinc-900">
+
+                            {
+                              insight.title
+                            }
+
+                          </h3>
+
+                          <p className="mt-2 text-sm leading-6 text-zinc-500">
+
+                            {
+                              insight.description
+                            }
+
+                          </p>
+
+                        </div>
+
+                      )
+                    )
+                  }
+
+                </div>
 
               </div>
 
@@ -580,43 +757,84 @@ const topSubcategory =
               Resumo Analítico
             </h2>
 
-            <div className="mt-6 space-y-5">
+            <div className="space-y-4">
 
-              <div className="flex items-center justify-between">
+              <div className="grid grid-cols-3 border-b pb-2 text-sm font-semibold text-zinc-500">
 
-                <span className="text-sm text-zinc-500">
-                  Maior subcategoria
+                <span>
+                  Categoria
                 </span>
 
-                <span className="font-medium text-zinc-900">
-                  {topSubcategory}
+                <span className="text-right">
+                  Média
                 </span>
 
-              </div>
-
-              <div className="flex items-center justify-between">
-
-                <span className="text-sm text-zinc-500">
-                  Média mensal
-                </span>
-
-                <span className="font-medium text-zinc-900">
-                  {formatBRL(monthlyAverage)}
+                <span className="text-right">
+                  Total
                 </span>
 
               </div>
 
-              <div className="flex items-center justify-between">
+              {analyticsRows.map(
+                (
+                  item
+                ) => (
 
-                <span className="text-sm text-zinc-500">
-                  Total anual
-                </span>
+                  <div
+                    key={
+                      item.category
+                    }
+                    className="grid grid-cols-3 text-sm"
+                  >
 
-                <span className="font-medium text-zinc-900">
-                  {formatBRL(totalAnnual)}
-                </span>
+                    <div className="flex items-center gap-2">
 
-              </div>
+                      <div
+                        className="h-3 w-3 rounded-full"
+                        style={{
+                          backgroundColor:
+                            colorMap[
+                            item.key
+                              .toLowerCase()
+                              .normalize(
+                                'NFD'
+                              )
+                              .replace(
+                                /[\u0300-\u036f]/g,
+                                ''
+                              )
+                            ] || '#888',
+                        }}
+                      />
+
+                      <span className="font-medium">
+
+                        {item.category}
+
+                      </span>
+
+                    </div>
+
+                    <span className="text-right">
+
+                      {formatBRL(
+                        item.average
+                      )}
+
+                    </span>
+
+                    <span className="text-right font-semibold">
+
+                      {formatBRL(
+                        item.total
+                      )}
+
+                    </span>
+
+                  </div>
+
+                )
+              )}
 
             </div>
 
@@ -694,7 +912,68 @@ const topSubcategory =
               }
             )}
 
+            <div className="flex items-center gap-2">
+
+              <button
+                onClick={
+                  selectAllCategories
+                }
+                title="Selecionar todas as categorias"
+                className="
+      flex
+      h-8
+      w-8
+      items-center
+      justify-center
+      rounded-full
+      border
+      border-zinc-300
+      text-zinc-500
+      transition-all
+      hover:border-violet-300
+      hover:bg-violet-50
+      hover:text-violet-700
+    "
+              >
+
+                <CheckCheck
+                  size={16}
+                />
+
+              </button>
+
+              <button
+                onClick={
+                  clearCategories
+                }
+                title="Limpar seleção das categorias"
+                className="
+      flex
+      h-8
+      w-8
+      items-center
+      justify-center
+      rounded-full
+      border
+      border-zinc-300
+      text-zinc-500
+      transition-all
+      hover:border-rose-300
+      hover:bg-rose-50
+      hover:text-rose-700
+    "
+              >
+
+                <Eraser
+                  size={16}
+                />
+
+              </button>
+
+            </div>
+
           </div>
+
 
           <div className="mt-8 h-[460px]">
 
@@ -722,7 +1001,7 @@ const topSubcategory =
                 />
 
                 <XAxis
-                  dataKey="month"
+                  dataKey="period"
                   tick={{
                     fontSize: 12,
                   }}
@@ -777,7 +1056,7 @@ const topSubcategory =
                           {
                             hoveredValue
                               .payload
-                              ?.month
+                              ?.period
                           }
                         </p>
 
@@ -832,7 +1111,7 @@ const topSubcategory =
                         key
                       ) =>
                         key !==
-                        'month'
+                        'period'
                     )
                     .filter(
                       (

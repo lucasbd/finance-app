@@ -7,14 +7,18 @@ import {
   getTransactions,
 } from '../services/transactions'
 
+import type {
+  ChartGrouping,
+} from '../services/reportChartGrouping'
+
 type ChartData = {
-  month: string
+  period: string
 
   [key: string]:
   string | number
 }
 
-const MONTHS = [
+const MONTH_LABELS = [
   'Jan',
   'Fev',
   'Mar',
@@ -29,7 +33,40 @@ const MONTHS = [
   'Dez',
 ]
 
-export function useReportsChart(selectedYear: number) {
+function getWeekKey(
+  date: Date
+) {
+
+  const firstDay =
+    new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      1
+    )
+
+  const diff =
+    date.getDate() -
+    firstDay.getDate()
+
+  const week =
+    Math.floor(
+      diff / 7
+    ) + 1
+
+  return `${date.getFullYear()}-${String(
+    date.getMonth() + 1
+  ).padStart(
+    2,
+    '0'
+  )}-S${week}`
+
+}
+
+export function useReportsChart(
+  startDate: string,
+  endDate: string,
+  grouping: ChartGrouping
+) {
 
   const [
     data,
@@ -56,11 +93,18 @@ export function useReportsChart(selectedYear: number) {
           (
             transaction
           ) =>
+
             transaction.type ===
-            'expense'
+            'expense' &&
+
+            transaction.transaction_date >=
+            startDate &&
+
+            transaction.transaction_date <=
+            endDate
         )
 
-      const totals:
+      const categoryTotals:
         Record<
           string,
           number
@@ -74,9 +118,13 @@ export function useReportsChart(selectedYear: number) {
           const key =
             transaction.subcategory
 
-          totals[key] =
+          categoryTotals[
+            key
+          ] =
             (
-              totals[key] || 0
+              categoryTotals[
+              key
+              ] || 0
             ) +
             Number(
               transaction.amount
@@ -87,15 +135,22 @@ export function useReportsChart(selectedYear: number) {
 
       const topCategories =
         Object.entries(
-          totals
+          categoryTotals
         )
+
           .sort(
             (
               a,
               b
             ) =>
-              b[1] - a[1]
+              Number(
+                b[1]
+              ) -
+              Number(
+                a[1]
+              )
           )
+
           .map(
             (
               item
@@ -103,16 +158,137 @@ export function useReportsChart(selectedYear: number) {
               item[0]
           )
 
-      const monthlyData =
-        MONTHS.map(
+      function getBucketKey(
+        dateString: string
+      ) {
+
+        const date =
+          new Date(
+            dateString
+          )
+
+        if (
+          grouping ===
+          'day'
+        ) {
+
+          return dateString
+
+        }
+
+        if (
+          grouping ===
+          'week'
+        ) {
+
+          return getWeekKey(
+            date
+          )
+
+        }
+
+        return dateString.substring(
+          0,
+          7
+        )
+
+      }
+
+      const bucketKeys =
+        Array.from(
+
+          new Set(
+
+            expenses.map(
+              (
+                transaction
+              ) =>
+
+                getBucketKey(
+                  transaction.transaction_date
+                )
+            )
+
+          )
+
+        )
+
+          .sort()
+
+      const chartData =
+        bucketKeys.map(
           (
-            month,
-            index
+            bucketKey
           ) => {
 
-            const row:
-              ChartData = {
-              month,
+            let label =
+              bucketKey
+
+            if (
+              grouping ===
+              'month'
+            ) {
+
+              const [
+                year,
+                month,
+              ] =
+                bucketKey.split(
+                  '-'
+                )
+
+              label =
+                `${MONTH_LABELS[
+                Number(
+                  month
+                ) - 1
+                ]}/${year.slice(
+                  2
+                )}`
+
+            }
+
+            if (
+              grouping ===
+              'week'
+            ) {
+
+              const [
+                month,
+                week,
+              ] =
+                bucketKey.split(
+                  '-'
+                )
+
+              label =
+                `${week}/${month}`
+
+            }
+
+            if (
+              grouping ===
+              'day'
+            ) {
+
+              const [
+                month,
+                day,
+              ] =
+                bucketKey.split(
+                  '-'
+                )
+
+              label =
+                `${day}/${month}`
+
+            }
+
+            const row: ChartData = {
+
+              period:
+                label,
+
             }
 
             topCategories.forEach(
@@ -122,44 +298,39 @@ export function useReportsChart(selectedYear: number) {
 
                 const total =
                   expenses
+
                     .filter(
                       (
                         transaction
-                      ) => {
+                      ) =>
 
-                        const [
-                          year,
-                          month,
-                        ] =
+                        transaction.subcategory ===
+                        category &&
+
+                        getBucketKey(
                           transaction.transaction_date
-                            .split('-')
-
-                        return (
-                          transaction.subcategory ===
-                          category &&
-                          Number(month) - 1 ===
-                          index &&
-                          Number(year) ===
-                          selectedYear
-                        )
-
-                      }
+                        ) ===
+                        bucketKey
                     )
+
                     .reduce(
                       (
                         sum,
                         transaction
                       ) =>
+
                         sum +
                         Number(
                           transaction.amount
                         ),
+
                       0
                     )
 
                 row[
                   category
-                ] = total
+                ] =
+                  total
 
               }
             )
@@ -170,14 +341,18 @@ export function useReportsChart(selectedYear: number) {
         )
 
       setData(
-        monthlyData
+        chartData
       )
 
     }
 
     loadData()
 
-  }, [selectedYear])
+  }, [
+    startDate,
+    endDate,
+    grouping,
+  ])
 
   return data
 

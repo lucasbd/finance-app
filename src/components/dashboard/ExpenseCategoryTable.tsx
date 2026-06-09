@@ -126,7 +126,7 @@ export function ExpenseCategoryTable() {
       const transactionsData =
         await getTransactions()
 
-      const categoriesData =
+     const categoriesData =
         await getCategories()
 
       const limitsData =
@@ -134,7 +134,7 @@ export function ExpenseCategoryTable() {
           selectedMonth
         )
 
-      setTransactions(
+        setTransactions(
         transactionsData as Transaction[]
       )
 
@@ -197,6 +197,8 @@ export function ExpenseCategoryTable() {
           b.localeCompare(a)
       )
       : []
+
+
 
   useEffect(() => {
 
@@ -417,28 +419,36 @@ export function ExpenseCategoryTable() {
                   className="h-11 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-medium shadow-sm outline-none sm:w-auto"
                 >
 
-                  {availableMonths.map(
-                    (month) => (
+                 {availableMonths.map(
+  (month) => {
 
-                      <option
-                        key={month}
-                        value={month}
-                      >
 
-                        {new Date(
-                          2000,
-                          Number(month) - 1
-                        ).toLocaleDateString(
-                          'pt-BR',
-                          {
-                            month: 'long',
-                          }
-                        )}
 
-                      </option>
+    return (
 
-                    )
-                  )}
+      <option
+        key={month}
+        value={month}
+      >
+
+        {month} -
+
+        {new Date(
+          2000,
+          Number(month) - 1
+        ).toLocaleDateString(
+          'pt-BR',
+          {
+            month: 'long',
+          }
+        )}
+
+      </option>
+
+    )
+
+  }
+)}
 
                 </select>
 

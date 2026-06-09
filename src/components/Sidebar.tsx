@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Download,
   Settings,
+  BarChart3,
   Mail,
   X,
 } from 'lucide-react'
@@ -45,15 +46,15 @@ export function Sidebar({
       <div
         onClick={() => setOpen(false)}
         className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${open
-            ? 'opacity-100'
-            : 'pointer-events-none opacity-0'
+          ? 'opacity-100'
+          : 'pointer-events-none opacity-0'
           }`}
       />
 
       <aside
         className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-zinc-200 bg-white transition-transform duration-300 ${open
-            ? 'translate-x-0'
-            : '-translate-x-full'
+          ? 'translate-x-0'
+          : '-translate-x-full'
           }`}
       >
         <div className="flex items-center justify-between border-b border-zinc-200 p-6">
@@ -86,18 +87,15 @@ export function Sidebar({
             Dashboard
           </Link>
 
-          {/*
-<Link
-  to="/reports"
-  onClick={() => setOpen(false)}
-  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
->
-  <BarChart3 size={20} />
+          <Link
+            to="/reports"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-zinc-600 transition hover:bg-zinc-100"
+          >
+            <BarChart3 size={20} />
 
-  Relatórios
-</Link>
-
-*/}
+            Relatórios
+          </Link>
 
           <Link
             to="/exports"

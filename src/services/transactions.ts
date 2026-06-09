@@ -46,7 +46,8 @@ export async function getTransactions() {
     .select('*')
     .order('created_at', {
       ascending: false,
-    })
+    },
+    )
 
   if (error) {
     throw error
