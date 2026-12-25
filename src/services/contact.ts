@@ -1,5 +1,5 @@
-import { supabase }
-from './supabase'
+import { supabase } from './supabase'
+
 
 type ContactData = {
   name: string
@@ -9,21 +9,12 @@ type ContactData = {
   message: string
 }
 
-export async function
-createContactMessage(
-  data: ContactData
-) {
 
-  const {
-    error,
-  } =
-  await supabase
-    .from(
-      'contact_messages'
-    )
-    .insert([
-      data
-    ])
+export async function createContactMessage(data: ContactData) {
+
+  const { error } = await supabase
+    .from('contact_messages')
+    .insert([data])
 
   if (error) {
     throw error
@@ -31,21 +22,20 @@ createContactMessage(
 
 }
 
-export async function
-sendContactEmail(
-  data: ContactData
+
+// "website" é o campo isca (honeypot): pessoas deixam vazio, robôs preenchem
+export async function sendContactEmail(
+  data: ContactData,
+  website = ''
 ) {
 
-  const {
-    data: result,
-    error,
-  } =
-  await supabase.functions.invoke(
-    'send-contact-email',
-    {
-      body: data,
-    }
-  )
+  const { data: result, error } =
+    await supabase.functions.invoke(
+      'send-contact-email',
+      {
+        body: { ...data, website },
+      }
+    )
 
   if (error) {
     throw error

@@ -3,13 +3,13 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 
 import { toast }
-from 'sonner'
+  from 'sonner'
 
 import {
   createContactMessage,
   sendContactEmail,
 }
-from '../services/contact'
+  from '../services/contact'
 
 type Props = {
   open: boolean
@@ -69,6 +69,9 @@ export function ContactModal({
     message,
     setMessage,
   ] = useState('')
+
+  // Campo isca (honeypot): pessoas não veem, robôs preenchem
+  const [website, setWebsite] = useState('')
 
   const [
     loading,
@@ -136,6 +139,20 @@ export function ContactModal({
       toast.error(
         'Digite uma mensagem.'
       )
+
+      return
+
+    }
+
+    // Honeypot: se um robô preencheu o campo escondido, finge sucesso
+    // e não chama nenhuma das duas funções (nada é gravado nem enviado).
+    if (website.trim() !== '') {
+
+      toast.success(
+        'Mensagem enviada com sucesso!'
+      )
+
+      onClose()
 
       return
 
@@ -332,6 +349,30 @@ export function ContactModal({
                 )
               }
               className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none transition focus:border-violet-500"
+            />
+
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+          >
+
+            <label>
+              Não preencha este campo
+            </label>
+
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(e) =>
+                setWebsite(
+                  e.target.value
+                )
+              }
+              tabIndex={-1}
+              autoComplete="off"
             />
 
           </div>
