@@ -64,6 +64,12 @@ Deno.serve(async (req) => {
       return responder({ error: "Corpo da requisição inválido" }, 400);
     }
 
+    // Honeypot: campo escondido que só robôs preenchem.
+    // Responde "ok" de propósito, mas não envia nada.
+    if (texto(dados.website) !== "") {
+      console.warn("Honeypot acionado: mensagem descartada");
+      return responder({ ok: true }, 200);
+    }
 
     const name = texto(dados.name);
     const email = texto(dados.email);
