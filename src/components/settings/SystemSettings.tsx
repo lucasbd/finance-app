@@ -239,7 +239,7 @@ onDelete,
 
       <div className="hidden w-full overflow-x-auto md:block">
 
-        <table className="w-full min-w-[420px]">
+        <table className="w-full min-w-105">
 
           <thead className="bg-zinc-50">
 
