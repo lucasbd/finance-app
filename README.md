@@ -6,7 +6,7 @@ Aplicação web de controle financeiro pessoal, desenvolvida como projeto de pr�
 
 **Aplicação publicada:** https://seusaldo.pages.dev
 
-**Versão atual:** v0.7.0
+**Versão atual:** v0.8.0
 
 ## Sobre o projeto
 
