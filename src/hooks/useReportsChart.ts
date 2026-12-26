@@ -33,33 +33,13 @@ const MONTH_LABELS = [
   'Dez',
 ]
 
-function getWeekKey(
-  date: Date
-) {
+function getWeekKey(dateString: string) {
+  const [year, month, day] = dateString.split('-')
 
-  const firstDay =
-    new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      1
-    )
+  // Dias 1 a 7 = semana 1, 8 a 14 = semana 2, e assim por diante
+  const week = Math.floor((Number(day) - 1) / 7) + 1
 
-  const diff =
-    date.getDate() -
-    firstDay.getDate()
-
-  const week =
-    Math.floor(
-      diff / 7
-    ) + 1
-
-  return `${date.getFullYear()}-${String(
-    date.getMonth() + 1
-  ).padStart(
-    2,
-    '0'
-  )}-S${week}`
-
+  return `${year}-${month}-S${week}`
 }
 
 export function useReportsChart(
@@ -158,40 +138,17 @@ export function useReportsChart(
               item[0]
           )
 
-      function getBucketKey(
-        dateString: string
-      ) {
+            function getBucketKey(dateString: string) {
 
-        const date =
-          new Date(
-            dateString
-          )
-
-        if (
-          grouping ===
-          'day'
-        ) {
-
+        if (grouping === 'day') {
           return dateString
-
         }
 
-        if (
-          grouping ===
-          'week'
-        ) {
-
-          return getWeekKey(
-            date
-          )
-
+        if (grouping === 'week') {
+          return getWeekKey(dateString)
         }
 
-        return dateString.substring(
-          0,
-          7
-        )
-
+        return dateString.substring(0, 7)
       }
 
       const bucketKeys =
@@ -248,40 +205,18 @@ export function useReportsChart(
 
             }
 
-            if (
-              grouping ===
-              'week'
-            ) {
+                      if (grouping === 'week') {
+              const [, month, week] =
+                bucketKey.split('-')
 
-              const [
-                month,
-                week,
-              ] =
-                bucketKey.split(
-                  '-'
-                )
-
-              label =
-                `${week}/${month}`
-
+              label = `${week}/${month}`
             }
 
-            if (
-              grouping ===
-              'day'
-            ) {
+            if (grouping === 'day') {
+              const [, month, day] =
+                bucketKey.split('-')
 
-              const [
-                month,
-                day,
-              ] =
-                bucketKey.split(
-                  '-'
-                )
-
-              label =
-                `${day}/${month}`
-
+              label = `${day}/${month}`
             }
 
             const row: ChartData = {

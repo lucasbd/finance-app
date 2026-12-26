@@ -1,3 +1,4 @@
+import { addMonthsToDateString } from '../../lib/dates'
 import {
   useEffect,
   useState,
@@ -20,23 +21,7 @@ import type {
 } from '../../services/categories'
 
 
-function addMonths(
-  dateString: string,
-  months: number
-) {
 
-  const date =
-    new Date(dateString)
-
-  date.setMonth(
-    date.getMonth() +
-    months
-  )
-
-  return date.toLocaleDateString(
-    'en-CA'
-  )
-}
 
 type Props = {
   onTransactionCreated: () => void
@@ -201,59 +186,36 @@ export function TransactionForm({
             installmentCount
           )
 
-        const baseInstallment =
-          Math.floor(
-            totalCents / count
-          )
+               const baseInstallment =
+          Math.floor(totalCents / count)
 
-        const remainder =
-          totalCents % count
+        const remainder = totalCents % count
 
-        for (
-          let i = 0;
-          i < count;
-          i++
-        ) {
+        for (let i = 0; i < count; i++) {
 
           const installmentValue =
             (
               baseInstallment +
-              (i === 0
-                ? remainder
-                : 0)
+              (i === 0 ? remainder : 0)
             ) / 100
 
           await createTransaction({
             user_id: user.id,
-
             type,
-
-            amount:
-              installmentValue,
-
-            title: `${title} ${i + 1
-              }/${count}`,
-
-            category:
-              primaryCategory,
-
-            subcategory:
-              secondaryCategory,
-
+            amount: installmentValue,
+            title: `${title} ${i + 1}/${count}`,
+            category: primaryCategory,
+            subcategory: secondaryCategory,
             transaction_date:
-              addMonths(
+              addMonthsToDateString(
                 transactionDate,
                 i
               ),
-
-            is_credit_card:
-              isCreditCard,
-
+            is_credit_card: isCreditCard,
             is_installment: true,
           })
         }
-
-      } else {
+        } else {
 
         await createTransaction({
           user_id: user.id,

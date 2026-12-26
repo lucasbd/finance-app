@@ -1,3 +1,5 @@
+import { formatLocalDate } from '../lib/dates'
+
 export type ReportPeriod =
   | '30d'
   | '90d'
@@ -46,18 +48,9 @@ export function getPeriodDates(
 
   }
 
-  return {
-
-    startDate:
-      startDate
-        .toISOString()
-        .split('T')[0],
-
-    endDate:
-      endDate
-        .toISOString()
-        .split('T')[0],
-
+   return {
+    startDate: formatLocalDate(startDate),
+    endDate: formatLocalDate(endDate),
   }
 
 }
