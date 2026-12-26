@@ -222,6 +222,13 @@ export function TransactionList({
     )
   }
 
+    // Se o mês escolhido não existe no ano selecionado,
+    // usa o mais recente daquele ano
+    const activeMonth =
+      availableMonths.includes(selectedMonth)
+        ? selectedMonth
+        : (availableMonths[0] ?? 'all')
+
   const filteredTransactions =
     transactions.filter(
       (transaction) => {
@@ -249,9 +256,9 @@ export function TransactionList({
           year === selectedYear
 
         const matchesMonth =
-          selectedMonth === 'all'
+          activeMonth  === 'all'
             ? true
-            : month === selectedMonth
+            : month === activeMonth 
 
         return (
           matchesType &&
@@ -378,7 +385,7 @@ export function TransactionList({
               </select>
 
               <select
-                value={selectedMonth}
+                value={activeMonth}
                 onChange={(e) =>
                   setSelectedMonth(
                     e.target.value
