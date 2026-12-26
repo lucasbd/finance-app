@@ -131,6 +131,27 @@ seedDefaultCategories(
   }
 }
 
+// Cria as categorias padrão só se o usuário ainda não tem nenhuma
+// (ativa ou desativada). Quem já usa o app não é afetado.
+export async function ensureDefaultCategories(
+  userId: string
+) {
+
+  const { count, error } = await supabase
+    .from('categories')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+
+  if (error) {
+    throw error
+  }
+
+  if (count === 0) {
+    await seedDefaultCategories(userId)
+  }
+
+}
+
 export async function
 createCategory({
   userId,
