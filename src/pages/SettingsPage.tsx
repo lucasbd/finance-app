@@ -1,19 +1,22 @@
 import { useState } from 'react'
 
 import { MainLayout }
-from '../layouts/MainLayout'
+  from '../layouts/MainLayout'
 
 import { SettingsTabs }
-from '../components/settings/SettingsTabs'
+  from '../components/settings/SettingsTabs'
 
 import { ProfileSettings }
-from '../components/settings/ProfileSettings'
+  from '../components/settings/ProfileSettings'
 
 import { SecuritySettings }
-from '../components/settings/SecuritySettings'
+  from '../components/settings/SecuritySettings'
 
 import { SystemSettings }
-from '../components/settings/SystemSettings'
+  from '../components/settings/SystemSettings'
+
+import { DeleteAccount }
+  from '../components/settings/DeleteAccount'
 
 export function SettingsPage() {
 
@@ -37,19 +40,22 @@ export function SettingsPage() {
 
         {activeTab ===
           'user' && (
-          <div className="max-w-3xl space-y-4">
+            <div className="max-w-3xl space-y-4">
 
-            <ProfileSettings />
+              <ProfileSettings />
 
-            <SecuritySettings />
+              <SecuritySettings />
+              <ProfileSettings />
+              <SecuritySettings />
+              <DeleteAccount />
 
-          </div>
-        )}
+            </div>
+          )}
 
         {activeTab ===
           'system' && (
-          <SystemSettings />
-        )}
+            <SystemSettings />
+          )}
 
       </div>
 
