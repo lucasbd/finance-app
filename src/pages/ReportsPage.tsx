@@ -631,7 +631,7 @@ export function ReportsPage() {
               <div>
 
                 <p className="text-sm text-zinc-500">
-                  Saldo Total
+                  Saldo do período
                 </p>
 
                 <h2 className="mt-2 text-2xl font-bold text-zinc-900">

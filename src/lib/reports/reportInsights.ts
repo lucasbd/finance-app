@@ -14,7 +14,8 @@ export type ReportInsights = {
 }
 
 export function buildReportInsights(
-  transactions: any[]
+  transactions: any[],
+  getLabel: (key: string) => string = (key) => key
 ): ReportInsights {
 
   const today =
@@ -147,6 +148,18 @@ const currentMonthLabel =
           a[1]
       )
 
+  // Há despesas no mês, mas nenhuma tem subcategoria
+  if (ordered.length === 0) {
+    return {
+      currentMonthTopCategory: {
+        title:
+          `Maior gasto no mês de ${currentMonthLabel}`,
+        description:
+          `Há despesas em ${currentMonthLabel}, mas nenhuma tem subcategoria para comparar.`
+      },
+    }
+  }
+
   const [
     topCategory,
     topValue,
@@ -182,9 +195,8 @@ const currentMonthLabel =
       title:
          `Maior gasto no mês de ${currentMonthLabel}`,
 
-      description:
-
-        `${topCategory} representa ${percentage}% das despesas de ${currentMonthLabel}.`
+           description:
+        `${getLabel(topCategory)} representa ${percentage}% das despesas de ${currentMonthLabel}.`
 
     },
 
