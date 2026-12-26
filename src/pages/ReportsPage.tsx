@@ -439,10 +439,9 @@ export function ReportsPage() {
           a.total
       )
 
-      .slice(
-        0,
-        5
-      )
+  // Só as 5 maiores aparecem na tabela.
+  // O cálculo de participação usa TODAS as linhas.
+  const topRows = analyticsRows.slice(0, 5)
 
   const reportInsights =
     buildReportInsights(
@@ -468,7 +467,7 @@ export function ReportsPage() {
 
   const insights =
 
-    topCategory
+    topCategory && totalExpenses > 0
 
       ? [
 
@@ -775,7 +774,7 @@ export function ReportsPage() {
 
               </div>
 
-              {analyticsRows.map(
+              {topRows.map(
                 (
                   item
                 ) => (
