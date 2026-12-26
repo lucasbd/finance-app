@@ -443,10 +443,15 @@ export function ReportsPage() {
   // O cálculo de participação usa TODAS as linhas.
   const topRows = analyticsRows.slice(0, 5)
 
-  const reportInsights =
-    buildReportInsights(
-      allTransactions
-    )
+    const reportInsights =
+      buildReportInsights(
+        allTransactions,
+        (key) =>
+          getCategoryLabel(
+            userCategories,
+            key
+          )
+      )
 
   const totalExpenses =
     analyticsRows.reduce(
