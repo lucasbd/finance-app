@@ -2,10 +2,10 @@ import {
   useEffect,
   useState,
 }
-from 'react'
+  from 'react'
 
 import { toast }
-from 'sonner'
+  from 'sonner'
 
 import {
   Settings,
@@ -30,7 +30,7 @@ import {
 } from '../../services/categories'
 
 import { useAuth }
-from '../../contexts/AuthContext'
+  from '../../contexts/AuthContext'
 
 type TableSectionProps = {
 
@@ -40,21 +40,21 @@ type TableSectionProps = {
 
   categories: CategoryItem[]
 
-onEdit?: (
-  category: CategoryItem
-) => void
+  onEdit?: (
+    category: CategoryItem
+  ) => void
 
-editingCategory?: string | null
+  editingCategory?: string | null
 
-editingValue?: string
+  editingValue?: string
 
-onEditChange?: (
-  value: string
-) => void
+  onEditChange?: (
+    value: string
+  ) => void
 
-onEditSave?: () => void
+  onEditSave?: () => void
 
-onEditCancel?: () => void
+  onEditCancel?: () => void
 
   onAdd?: () => void
 
@@ -68,24 +68,24 @@ onEditCancel?: () => void
 
   onSave?: () => void
 
-onCancel?: () => void
+  onCancel?: () => void
 
-onDelete?: (
-  category: {
-    id: string
+  onDelete?: (
+    category: {
+      id: string
 
-    value: string
+      value: string
 
-    label: string
-  }
-) => void
+      label: string
+    }
+  ) => void
 }
 
 
 
 function TableSection({
   title,
-    categories,
+  categories,
   onAdd,
   adding,
   newValue,
@@ -93,12 +93,12 @@ function TableSection({
   onSave,
   onCancel,
   onEdit,
-editingCategory,
-editingValue,
-onEditChange,
-onEditSave,
-onEditCancel,
-onDelete,
+  editingCategory,
+  editingValue,
+  onEditChange,
+  onEditSave,
+  onEditCancel,
+  onDelete,
 
 }: TableSectionProps) {
 
@@ -123,12 +123,12 @@ onDelete,
         <button
           onClick={() => {
 
-  if (adding) {
-    return
-  }
+            if (adding) {
+              return
+            }
 
-  onAdd?.()
-}}
+            onAdd?.()
+          }}
           className="flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
         >
 
@@ -140,113 +140,115 @@ onDelete,
 
       </div>
 
- {categories.some(
+      {categories.some(
         (category) =>
           category.id === editingCategory
       ) && (
-        <p className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800">
-          O novo nome também aparecerá nas transações
-          anteriores. Para manter o histórico separado,
-          remova esta categoria e crie uma nova.
-        </p>
-      )}
-
-<div className="space-y-3 md:hidden">
-
-  {categories.map((category) => (
-
-    <div
-      key={category.id}
-      className="rounded-2xl border border-zinc-200 p-4"
-    >
-
-      <div className="mb-3">
-
-        {editingCategory === category.id ? (
-
-          <input
-            value={editingValue}
-            onChange={(e) =>
-              onEditChange?.(
-                e.target.value
-              )
-            }
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
-          />
-
-        ) : (
-
-          <h4 className="font-medium text-zinc-900">
-            {category.label}
-          </h4>
-
+          <p className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800">
+            O novo nome também aparecerá nas transações
+            anteriores. Para manter o histórico separado,
+            remova esta categoria e crie uma nova.
+          </p>
         )}
 
+      <div className="space-y-3 md:hidden">
+
+        {categories.map((category) => (
+
+          <div
+            key={category.id}
+            className="rounded-2xl border border-zinc-200 p-4"
+          >
+
+            <div className="mb-3">
+
+              {editingCategory === category.id ? (
+
+                <input
+                  value={editingValue}
+                  onChange={(e) =>
+                    onEditChange?.(
+                      e.target.value
+                    )
+                  }
+                  autoFocus
+                  onFocus={(e) => e.target.select()}
+                  className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
+                />
+
+              ) : (
+
+                <h4 className="font-medium text-zinc-900">
+                  {category.label}
+                </h4>
+
+              )}
+
+            </div>
+
+            <div className="mb-4">
+
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                Ativa
+              </span>
+
+            </div>
+
+            <div className="flex justify-end gap-2">
+
+              {editingCategory === category.id ? (
+
+                <>
+
+                  <button
+                    onClick={onEditCancel}
+                    className="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100"
+                  >
+                    Cancelar
+                  </button>
+
+                  <button
+                    onClick={onEditSave}
+                    className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
+                  >
+                    Salvar
+                  </button>
+
+                </>
+
+              ) : (
+
+                <>
+
+                  <button
+                    onClick={() =>
+                      onEdit?.(category)
+                    }
+                    className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      onDelete?.(category)
+                    }
+                    className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+
+                </>
+
+              )}
+
+            </div>
+
+          </div>
+
+        ))}
+
       </div>
-
-      <div className="mb-4">
-
-        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-          Ativa
-        </span>
-
-      </div>
-
-      <div className="flex justify-end gap-2">
-
-        {editingCategory === category.id ? (
-
-          <>
-
-            <button
-              onClick={onEditCancel}
-              className="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100"
-            >
-              Cancelar
-            </button>
-
-            <button
-              onClick={onEditSave}
-              className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
-            >
-              Salvar
-            </button>
-
-          </>
-
-        ) : (
-
-          <>
-
-            <button
-              onClick={() =>
-                onEdit?.(category)
-              }
-              className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
-
-            <button
-              onClick={() =>
-                onDelete?.(category)
-              }
-              className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-
-          </>
-
-        )}
-
-      </div>
-
-    </div>
-
-  ))}
-
-</div>
 
       <div className="hidden w-full overflow-x-auto md:block">
 
@@ -274,60 +276,60 @@ onDelete,
 
           <tbody>
 
-{adding && (
+            {adding && (
 
-  <tr className="border-t border-zinc-100 bg-zinc-50">
+              <tr className="border-t border-zinc-100 bg-zinc-50">
 
-    <td className="px-5 py-4">
+                <td className="px-5 py-4">
 
-      <input
-        value={newValue}
-        onChange={(e) =>
-          onChange?.(
-            e.target.value
-          )
-        }
-        placeholder="Nova categoria"
-        className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
-      />
+                  <input
+                    value={newValue}
+                    onChange={(e) =>
+                      onChange?.(
+                        e.target.value
+                      )
+                    }
+                    placeholder="Nova categoria"
+                    className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
+                  />
 
-    </td>
+                </td>
 
-    <td className="px-5 py-4">
+                <td className="px-5 py-4">
 
-      <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-medium text-violet-700">
+                  <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-medium text-violet-700">
 
-        Nova
+                    Nova
 
-      </span>
+                  </span>
 
-    </td>
+                </td>
 
-    <td className="px-5 py-4">
+                <td className="px-5 py-4">
 
-      <div className="flex justify-end gap-2">
+                  <div className="flex justify-end gap-2">
 
-        <button
-          onClick={onCancel}
-          className="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100"
-        >
-          Cancelar
-        </button>
+                    <button
+                      onClick={onCancel}
+                      className="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100"
+                    >
+                      Cancelar
+                    </button>
 
-        <button
-          onClick={onSave}
-          className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
-        >
-          Salvar
-        </button>
+                    <button
+                      onClick={onSave}
+                      className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
+                    >
+                      Salvar
+                    </button>
 
-      </div>
+                  </div>
 
-    </td>
+                </td>
 
-  </tr>
+              </tr>
 
-)}
+            )}
 
             {categories.map(
               (category) => (
@@ -340,23 +342,25 @@ onDelete,
                   <td className="px-5 py-4 text-sm font-medium text-zinc-900">
 
                     {editingCategory ===
-category.id ? (
+                      category.id ? (
 
-  <input
-    value={editingValue}
-    onChange={(e) =>
-      onEditChange?.(
-        e.target.value
-      )
-    }
-    className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
-  />
+                      <input
+                        value={editingValue}
+                        onChange={(e) =>
+                          onEditChange?.(
+                            e.target.value
+                          )
+                        }
+                        autoFocus
+                        onFocus={(e) => e.target.select()}
+                        className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400"
+                      />
 
-) : (
+                    ) : (
 
-  category.label
+                      category.label
 
-)}
+                    )}
 
                   </td>
 
@@ -372,60 +376,60 @@ category.id ? (
 
                   <td className="px-5 py-4">
 
-                   <div className="flex justify-end gap-2">
+                    <div className="flex justify-end gap-2">
 
-  {editingCategory ===
-  category.id ? (
+                      {editingCategory ===
+                        category.id ? (
 
-    <>
+                        <>
 
-      <button
-        onClick={onEditCancel}
-        className="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100"
-      >
-        Cancelar
-      </button>
+                          <button
+                            onClick={onEditCancel}
+                            className="rounded-xl border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100"
+                          >
+                            Cancelar
+                          </button>
 
-      <button
-        onClick={onEditSave}
-        className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
-      >
-        Salvar
-      </button>
+                          <button
+                            onClick={onEditSave}
+                            className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
+                          >
+                            Salvar
+                          </button>
 
-    </>
+                        </>
 
-  ) : (
+                      ) : (
 
-    <>
+                        <>
 
-      <button
-        onClick={() =>
-          onEdit?.(category)
-        }
-        className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
-      >
+                          <button
+                            onClick={() =>
+                              onEdit?.(category)
+                            }
+                            className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700"
+                          >
 
-        <Pencil className="h-4 w-4" />
+                            <Pencil className="h-4 w-4" />
 
-      </button>
+                          </button>
 
-      <button
-      
-  onClick={() =>
-    onDelete?.(category)
-  }
-  className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
->      
-        <Trash2 className="h-4 w-4" />
+                          <button
 
-      </button>
+                            onClick={() =>
+                              onDelete?.(category)
+                            }
+                            className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
 
-    </>
+                          </button>
 
-  )}
+                        </>
 
-</div>
+                      )}
+
+                    </div>
 
                   </td>
 
@@ -457,123 +461,123 @@ type CategoryItem = {
 
 export function SystemSettings() {
 
-const {
-  user,
-} = useAuth()
+  const {
+    user,
+  } = useAuth()
 
-const [
-  categories,
-  setCategories,
-] = useState<
-  CategoryItem[]
->([])
+  const [
+    categories,
+    setCategories,
+  ] = useState<
+    CategoryItem[]
+  >([])
 
-const [
-  newCategory,
-  setNewCategory,
-] = useState('')
+  const [
+    newCategory,
+    setNewCategory,
+  ] = useState('')
 
-const [
-  addingType,
-  setAddingType,
-] = useState<
-  string | null
->(null)
+  const [
+    addingType,
+    setAddingType,
+  ] = useState<
+    string | null
+  >(null)
 
-const [
-  editingCategory,
-  setEditingCategory,
-] = useState<string | null>(
-  null
-)
+  const [
+    editingCategory,
+    setEditingCategory,
+  ] = useState<string | null>(
+    null
+  )
 
-const [
-  editingValue,
-  setEditingValue,
-] = useState('')
+  const [
+    editingValue,
+    setEditingValue,
+  ] = useState('')
 
-const [
-  deletingCategory,
-  setDeletingCategory,
-] = useState<{
-  id: string
+  const [
+    deletingCategory,
+    setDeletingCategory,
+  ] = useState<{
+    id: string
 
-  label: string
-} | null>(null)
+    label: string
+  } | null>(null)
 
-const [
-  loading,
-  setLoading,
-] = useState(true)
-
-async function
-reloadCategories() {
-
-  const data =
-    await getCategories()
-
-setCategories(data)
-
- 
-}
-
-useEffect(() => {
+  const [
+    loading,
+    setLoading,
+  ] = useState(true)
 
   async function
-  loadCategories() {
+    reloadCategories() {
 
-    try {
+    const data =
+      await getCategories()
 
-      const data =
-        await getCategories()
+    setCategories(data)
 
-      if (
-        data.length === 0 &&
-        user
-      ) {
 
-        await seedDefaultCategories(
-          user.id
-        )
-
-     await reloadCategories()
-
-        return
-      }
-
-  await reloadCategories()
-
-    } catch (error) {
-
-      console.error(error)
-
-      toast.error(
-        'Erro ao carregar categorias'
-      )
-
-    } finally {
-
-      setLoading(false)
-    }
   }
 
-  loadCategories()
+  useEffect(() => {
 
-}, [user])
+    async function
+      loadCategories() {
 
-if (loading) {
+      try {
 
-  return (
+        const data =
+          await getCategories()
 
-    <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+        if (
+          data.length === 0 &&
+          user
+        ) {
 
-      <p className="text-sm text-zinc-500">
-        Carregando categorias...
-      </p>
+          await seedDefaultCategories(
+            user.id
+          )
 
-    </div>
-  )
-}
+          await reloadCategories()
+
+          return
+        }
+
+        await reloadCategories()
+
+      } catch (error) {
+
+        console.error(error)
+
+        toast.error(
+          'Erro ao carregar categorias'
+        )
+
+      } finally {
+
+        setLoading(false)
+      }
+    }
+
+    loadCategories()
+
+  }, [user])
+
+  if (loading) {
+
+    return (
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+
+        <p className="text-sm text-zinc-500">
+          Carregando categorias...
+        </p>
+
+      </div>
+    )
+  }
 
   return (
 
@@ -590,624 +594,624 @@ if (loading) {
       </div>
 
       <TableSection
-  title="Categorias de Receita"
-  type="income"
- categories={
-  categories.filter(
-    (category) =>
-      category.type ===
-      'income'
-  )
-}
+        title="Categorias de Receita"
+        type="income"
+        categories={
+          categories.filter(
+            (category) =>
+              category.type ===
+              'income'
+          )
+        }
 
-  adding={
-  addingType ===
-  'income'
-}
+        adding={
+          addingType ===
+          'income'
+        }
 
-  newValue={newCategory}
+        newValue={newCategory}
 
- onChange={setNewCategory}
+        onChange={setNewCategory}
 
-  onAdd={() => {
-    setAddingType(
-  'income'
-)
-  }}
+        onAdd={() => {
+          setAddingType(
+            'income'
+          )
+        }}
 
-  onCancel={() => {
+        onCancel={() => {
 
-   setAddingType(null)
+          setAddingType(null)
 
-    setNewCategory('')
-  }}
+          setNewCategory('')
+        }}
 
-  onSave={async () => {
+        onSave={async () => {
 
-  if (
-    !newCategory.trim()
-  ) {
+          if (
+            !newCategory.trim()
+          ) {
 
-    toast.error(
-      'Informe o nome da categoria'
-    )
+            toast.error(
+              'Informe o nome da categoria'
+            )
 
-    return
-  }
+            return
+          }
 
-  try {
+          try {
 
-    if (!user) {
-      return
-    }
+            if (!user) {
+              return
+            }
 
-    await createCategory({
+            await createCategory({
 
-      userId: user.id,
+              userId: user.id,
 
-      type: 'income',
+              type: 'income',
 
-      label:
-        newCategory,
-    })
+              label:
+                newCategory,
+            })
 
-    await reloadCategories()
+            await reloadCategories()
 
-    toast.success(
-      'Categoria adicionada'
-    )
+            toast.success(
+              'Categoria adicionada'
+            )
 
-  } catch (error) {
+          } catch (error) {
 
-    console.error(error)
+            console.error(error)
 
-    toast.error(
+            toast.error(
 
-      error instanceof Error
-        ? error.message
-        : 'Erro ao criar categoria'
-    )
+              error instanceof Error
+                ? error.message
+                : 'Erro ao criar categoria'
+            )
 
-  } finally {
+          } finally {
 
-    setNewCategory('')
+            setNewCategory('')
 
-   setAddingType(null)
-  }
-}}
+            setAddingType(null)
+          }
+        }}
 
-editingCategory={
-  editingCategory
-}
-
-editingValue={
-  editingValue
-}
-
-onEdit={(category) => {
-
-  setEditingCategory(
-    category.id
-  )
-
-  setEditingValue(
-    category.label
-  )
-}}
-
-onEditChange={
-  setEditingValue
-}
-
-onEditCancel={() => {
-
-  setEditingCategory(
-    null
-  )
-
-  setEditingValue('')
-}}
-
-onEditSave={async () => {
-
-  if (
-    !editingValue.trim()
-  ) {
-
-    toast.error(
-      'Informe o nome da categoria'
-    )
-
-    return
-  }
-
-  const category =
-  categories.find(
-    (item) =>
-      item.id ===
-      editingCategory
-  )
-
-if (!category) {
-  return
-}
-
-try {
-
-  if (!user) {
-  return
-}
-  
-await updateCategory({
-
-  id: category.id,
-
-  userId: user.id,
-
-  type: 'income',
-
-  label: editingValue,
-
-  })
-
-  await reloadCategories()
-
-  toast.success(
-    'Categoria atualizada'
-  )
-
-} catch (error) {
-
-  console.error(error)
-
- toast.error(
-      error instanceof Error
-        ? error.message
-        : 'Erro ao atualizar categoria'
-    )
-}
-
-  setEditingCategory(
-    null
-  )
-
-  setEditingValue('')
-}}
-
-onDelete={(category) => {
-
-  setDeletingCategory({
-    id: category.id,
-    label: category.label,
-  })
-}}
-/>
-
-  <TableSection
-  title="Categorias de Despesa"
-
-  type="expense"
-
-  categories={
-    categories.filter(
-      (category) =>
-        category.type ===
-        'expense'
-    )
-  }
-
-  adding={
-    addingType ===
-    'expense'
-  }
-
-  newValue={newCategory}
-
-  onAdd={() => {
-
-    setAddingType(
-      'expense'
-    )
-  }}
-
-  onChange={
-    setNewCategory
-  }
-
-  onCancel={() => {
-
-    setAddingType(null)
-
-    setNewCategory('')
-  }}
-
-  onSave={async () => {
-
-    if (
-      !newCategory.trim()
-    ) {
-
-      toast.error(
-        'Informe o nome da categoria'
-      )
-
-      return
-    }
-
-    try {
-
-      if (!user) {
-        return
-      }
-
-      await createCategory({
-
-        userId: user.id,
-
-        type: 'expense',
-
-      
-
-        label:
-          newCategory,
-      })
-
-      await reloadCategories()
-
-      toast.success(
-        'Categoria adicionada'
-      )
-
-    } catch (error) {
-
-      console.error(error)
-
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Erro ao criar categoria'
-      )
-
-    } finally {
-
-      setNewCategory('')
-
-      setAddingType(null)
-    }
-  }}
-
-  editingCategory={editingCategory}
-
-  editingValue={editingValue}
-
-  onEdit={(category) => {
-
-    setEditingCategory(
-      category.id
-    )
-
-    setEditingValue(
-      category.label
-    )
-  }}
-
-  onEditChange={
-    setEditingValue
-  }
-
-  onEditCancel={() => {
-
-    setEditingCategory(null)
-
-    setEditingValue('')
-  }}
-
-  onEditSave={async () => {
-
-    if (
-      !editingValue.trim()
-    ) {
-
-      toast.error(
-        'Informe o nome da categoria'
-      )
-
-      return
-    }
-
-    const category =
-      categories.find(
-        (item) =>
-          item.id ===
+        editingCategory={
           editingCategory
-      )
+        }
 
-    if (!category || !user) {
-      return
-    }
+        editingValue={
+          editingValue
+        }
 
-    try {
+        onEdit={(category) => {
 
-      await updateCategory({
+          setEditingCategory(
+            category.id
+          )
 
-        id: category.id,
+          setEditingValue(
+            category.label
+          )
+        }}
 
-        userId: user.id,
+        onEditChange={
+          setEditingValue
+        }
 
-        type: 'expense',
+        onEditCancel={() => {
 
-        label:
-          editingValue,
+          setEditingCategory(
+            null
+          )
 
-      })
+          setEditingValue('')
+        }}
 
-      await reloadCategories()
+        onEditSave={async () => {
 
-      toast.success(
-        'Categoria atualizada'
-      )
+          if (
+            !editingValue.trim()
+          ) {
 
-    } catch (error) {
+            toast.error(
+              'Informe o nome da categoria'
+            )
 
-      console.error(error)
+            return
+          }
 
-   toast.error(
-      error instanceof Error
-        ? error.message
-        : 'Erro ao atualizar categoria'
-    )
+          const category =
+            categories.find(
+              (item) =>
+                item.id ===
+                editingCategory
+            )
 
-    } finally {
+          if (!category) {
+            return
+          }
 
-      setEditingCategory(null)
+          try {
 
-      setEditingValue('')
-    }
-  }}
+            if (!user) {
+              return
+            }
 
-  onDelete={(category) => {
+            await updateCategory({
 
-  setDeletingCategory({
-    id: category.id,
-    label: category.label,
-  })
-}}
-/>
+              id: category.id,
 
-<TableSection
-  title="Subcategorias"
+              userId: user.id,
 
-  type="subcategory"
+              type: 'income',
 
-  categories={
-    categories.filter(
-      (category) =>
-        category.type ===
-        'subcategory'
-    )
-  }
+              label: editingValue,
 
-  adding={
-    addingType ===
-    'subcategory'
-  }
+            })
 
-  newValue={newCategory}
+            await reloadCategories()
 
-  onAdd={() => {
+            toast.success(
+              'Categoria atualizada'
+            )
 
-    setAddingType(
-      'subcategory'
-    )
-  }}
+          } catch (error) {
 
-  onChange={
-    setNewCategory
-  }
+            console.error(error)
 
-  onCancel={() => {
+            toast.error(
+              error instanceof Error
+                ? error.message
+                : 'Erro ao atualizar categoria'
+            )
+          }
 
-    setAddingType(null)
+          setEditingCategory(
+            null
+          )
 
-    setNewCategory('')
-  }}
+          setEditingValue('')
+        }}
 
-  onSave={async () => {
+        onDelete={(category) => {
 
-    if (
-      !newCategory.trim()
-    ) {
+          setDeletingCategory({
+            id: category.id,
+            label: category.label,
+          })
+        }}
+      />
 
-      toast.error(
-        'Informe o nome da subcategoria'
-      )
+      <TableSection
+        title="Categorias de Despesa"
 
-      return
-    }
+        type="expense"
 
-    try {
+        categories={
+          categories.filter(
+            (category) =>
+              category.type ===
+              'expense'
+          )
+        }
 
-      if (!user) {
-        return
-      }
+        adding={
+          addingType ===
+          'expense'
+        }
 
-      await createCategory({
+        newValue={newCategory}
 
-        userId: user.id,
+        onAdd={() => {
 
-        type: 'subcategory',
+          setAddingType(
+            'expense'
+          )
+        }}
 
-      
+        onChange={
+          setNewCategory
+        }
 
-        label:
-          newCategory,
-      })
+        onCancel={() => {
 
-      await reloadCategories()
+          setAddingType(null)
 
-      toast.success(
-        'Subcategoria adicionada'
-      )
+          setNewCategory('')
+        }}
 
-    } catch (error) {
+        onSave={async () => {
 
-      console.error(error)
+          if (
+            !newCategory.trim()
+          ) {
 
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Erro ao criar subcategoria'
-      )
+            toast.error(
+              'Informe o nome da categoria'
+            )
 
-    } finally {
+            return
+          }
 
-      setNewCategory('')
+          try {
 
-      setAddingType(null)
-    }
-  }}
+            if (!user) {
+              return
+            }
 
-  editingCategory={editingCategory}
+            await createCategory({
 
-  editingValue={editingValue}
+              userId: user.id,
 
-  onEdit={(category) => {
+              type: 'expense',
 
-    setEditingCategory(
-      category.id
-    )
 
-    setEditingValue(
-      category.label
-    )
-  }}
 
-  onEditChange={
-    setEditingValue
-  }
+              label:
+                newCategory,
+            })
 
-  onEditCancel={() => {
+            await reloadCategories()
 
-    setEditingCategory(null)
+            toast.success(
+              'Categoria adicionada'
+            )
 
-    setEditingValue('')
-  }}
+          } catch (error) {
 
-  onEditSave={async () => {
+            console.error(error)
 
-    if (
-      !editingValue.trim()
-    ) {
+            toast.error(
+              error instanceof Error
+                ? error.message
+                : 'Erro ao criar categoria'
+            )
 
-      toast.error(
-        'Informe o nome da subcategoria'
-      )
+          } finally {
 
-      return
-    }
+            setNewCategory('')
 
-    const category =
-      categories.find(
-        (item) =>
-          item.id ===
-          editingCategory
-      )
+            setAddingType(null)
+          }
+        }}
 
-    if (!category || !user) {
-      return
-    }
+        editingCategory={editingCategory}
 
-    try {
+        editingValue={editingValue}
 
-      await updateCategory({
+        onEdit={(category) => {
 
-        id: category.id,
+          setEditingCategory(
+            category.id
+          )
 
-        userId: user.id,
+          setEditingValue(
+            category.label
+          )
+        }}
 
-        type: 'subcategory',
+        onEditChange={
+          setEditingValue
+        }
 
-        label:
-          editingValue,
+        onEditCancel={() => {
 
-  
-      })
+          setEditingCategory(null)
 
-      await reloadCategories()
+          setEditingValue('')
+        }}
 
-      toast.success(
-        'Subcategoria atualizada'
-      )
+        onEditSave={async () => {
 
-    } catch (error) {
+          if (
+            !editingValue.trim()
+          ) {
 
-      console.error(error)
+            toast.error(
+              'Informe o nome da categoria'
+            )
 
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Erro ao atualizar subcategoria'
-      )
-    }
+            return
+          }
 
-    setEditingCategory(null)
+          const category =
+            categories.find(
+              (item) =>
+                item.id ===
+                editingCategory
+            )
 
-    setEditingValue('')
-  }}
+          if (!category || !user) {
+            return
+          }
 
-  onDelete={(category) => {
+          try {
 
-  setDeletingCategory({
-    id: category.id,
-    label: category.label,
-  })
-}}
-/>
+            await updateCategory({
 
-{deletingCategory && (
+              id: category.id,
 
-  <div
-    className="
+              userId: user.id,
+
+              type: 'expense',
+
+              label:
+                editingValue,
+
+            })
+
+            await reloadCategories()
+
+            toast.success(
+              'Categoria atualizada'
+            )
+
+          } catch (error) {
+
+            console.error(error)
+
+            toast.error(
+              error instanceof Error
+                ? error.message
+                : 'Erro ao atualizar categoria'
+            )
+
+          } finally {
+
+            setEditingCategory(null)
+
+            setEditingValue('')
+          }
+        }}
+
+        onDelete={(category) => {
+
+          setDeletingCategory({
+            id: category.id,
+            label: category.label,
+          })
+        }}
+      />
+
+      <TableSection
+        title="Subcategorias"
+
+        type="subcategory"
+
+        categories={
+          categories.filter(
+            (category) =>
+              category.type ===
+              'subcategory'
+          )
+        }
+
+        adding={
+          addingType ===
+          'subcategory'
+        }
+
+        newValue={newCategory}
+
+        onAdd={() => {
+
+          setAddingType(
+            'subcategory'
+          )
+        }}
+
+        onChange={
+          setNewCategory
+        }
+
+        onCancel={() => {
+
+          setAddingType(null)
+
+          setNewCategory('')
+        }}
+
+        onSave={async () => {
+
+          if (
+            !newCategory.trim()
+          ) {
+
+            toast.error(
+              'Informe o nome da subcategoria'
+            )
+
+            return
+          }
+
+          try {
+
+            if (!user) {
+              return
+            }
+
+            await createCategory({
+
+              userId: user.id,
+
+              type: 'subcategory',
+
+
+
+              label:
+                newCategory,
+            })
+
+            await reloadCategories()
+
+            toast.success(
+              'Subcategoria adicionada'
+            )
+
+          } catch (error) {
+
+            console.error(error)
+
+            toast.error(
+              error instanceof Error
+                ? error.message
+                : 'Erro ao criar subcategoria'
+            )
+
+          } finally {
+
+            setNewCategory('')
+
+            setAddingType(null)
+          }
+        }}
+
+        editingCategory={editingCategory}
+
+        editingValue={editingValue}
+
+        onEdit={(category) => {
+
+          setEditingCategory(
+            category.id
+          )
+
+          setEditingValue(
+            category.label
+          )
+        }}
+
+        onEditChange={
+          setEditingValue
+        }
+
+        onEditCancel={() => {
+
+          setEditingCategory(null)
+
+          setEditingValue('')
+        }}
+
+        onEditSave={async () => {
+
+          if (
+            !editingValue.trim()
+          ) {
+
+            toast.error(
+              'Informe o nome da subcategoria'
+            )
+
+            return
+          }
+
+          const category =
+            categories.find(
+              (item) =>
+                item.id ===
+                editingCategory
+            )
+
+          if (!category || !user) {
+            return
+          }
+
+          try {
+
+            await updateCategory({
+
+              id: category.id,
+
+              userId: user.id,
+
+              type: 'subcategory',
+
+              label:
+                editingValue,
+
+
+            })
+
+            await reloadCategories()
+
+            toast.success(
+              'Subcategoria atualizada'
+            )
+
+          } catch (error) {
+
+            console.error(error)
+
+            toast.error(
+              error instanceof Error
+                ? error.message
+                : 'Erro ao atualizar subcategoria'
+            )
+          }
+
+          setEditingCategory(null)
+
+          setEditingValue('')
+        }}
+
+        onDelete={(category) => {
+
+          setDeletingCategory({
+            id: category.id,
+            label: category.label,
+          })
+        }}
+      />
+
+      {deletingCategory && (
+
+        <div
+          className="
       fixed inset-0 z-50
       flex items-center justify-center
       bg-black/40
       backdrop-blur-sm
     "
-  >
+        >
 
-    <div
-      className="
+          <div
+            className="
         w-full max-w-md
         rounded-3xl
         bg-white
         p-6
         shadow-2xl
       "
-    >
+          >
 
-      <h3
-        className="
+            <h3
+              className="
           text-xl
           font-semibold
           text-zinc-900
         "
-      >
-        Remover categoria?
-      </h3>
+            >
+              Remover categoria?
+            </h3>
 
-      <p
-        className="
+            <p
+              className="
           mt-3
           text-sm
           leading-relaxed
           text-zinc-500
         "
-      >
-        Deseja remover a categoria abaixo?
-      </p>
+            >
+              Deseja remover a categoria abaixo?
+            </p>
 
-      <p
-        className="
+            <p
+              className="
           mt-4
           rounded-2xl
           bg-zinc-100
@@ -1217,28 +1221,28 @@ onDelete={(category) => {
           font-medium
           text-zinc-800
         "
-      >
-        {deletingCategory.label}
-      </p>
+            >
+              {deletingCategory.label}
+            </p>
 
-      <div
-        className="
+            <div
+              className="
           mt-6
           flex
           justify-end
           gap-3
         "
-      >
+            >
 
-        <button
-          onClick={() => {
+              <button
+                onClick={() => {
 
-            setDeletingCategory(
-              null
-            )
-          }}
+                  setDeletingCategory(
+                    null
+                  )
+                }}
 
-          className="
+                className="
             rounded-2xl
             border
             border-zinc-200
@@ -1249,42 +1253,42 @@ onDelete={(category) => {
             transition
             hover:bg-zinc-100
           "
-        >
-          Cancelar
-        </button>
+              >
+                Cancelar
+              </button>
 
-        <button
-          onClick={async () => {
+              <button
+                onClick={async () => {
 
-            try {
+                  try {
 
-              await deleteCategory(
-                deletingCategory.id
-              )
+                    await deleteCategory(
+                      deletingCategory.id
+                    )
 
-              await reloadCategories()
+                    await reloadCategories()
 
-              toast.success(
-                'Categoria removida'
-              )
+                    toast.success(
+                      'Categoria removida'
+                    )
 
-            } catch (error) {
+                  } catch (error) {
 
-              console.error(error)
+                    console.error(error)
 
-              toast.error(
-                'Erro ao remover categoria'
-              )
+                    toast.error(
+                      'Erro ao remover categoria'
+                    )
 
-            } finally {
+                  } finally {
 
-              setDeletingCategory(
-                null
-              )
-            }
-          }}
+                    setDeletingCategory(
+                      null
+                    )
+                  }
+                }}
 
-          className="
+                className="
             rounded-2xl
             bg-red-600
             px-4
@@ -1294,16 +1298,16 @@ onDelete={(category) => {
             transition
             hover:bg-red-700
           "
-        >
-          Remover
-        </button>
+              >
+                Remover
+              </button>
 
-      </div>
+            </div>
 
-    </div>
+          </div>
 
-  </div>
-)}
+        </div>
+      )}
     </div>
   )
 }
