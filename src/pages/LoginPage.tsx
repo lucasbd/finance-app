@@ -99,7 +99,7 @@ export function LoginPage() {
         )
 
         toast.success(
-          'Conta criada com sucesso!'
+          'Cadastro realizado! Enviamos um link de confirmação para seu e-mail. Confirme seu endereço antes de entrar.'
         )
 
         setTab(
