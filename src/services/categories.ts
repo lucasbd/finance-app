@@ -1,134 +1,88 @@
-import { supabase }
-from './supabase'
-
+import { supabase } from './supabase'
 import {
-
   INCOME_CATEGORIES,
-
   EXPENSE_CATEGORIES,
-
   EXPENSE_SUBCATEGORIES,
-
 } from '../lib/categories'
 
 export type Category = {
   id: string
-
   user_id: string
-
   type: string
-
   value: string
-
   label: string
-
   active: boolean
-
-  monthly_limit:
-    number | null
-
+  monthly_limit: number | null
 }
 
-export async function
-getCategories() {
+export async function getCategories() {
 
-  const {
-    data,
-    error,
-  } = await supabase
-
+  const { data, error } = await supabase
     .from('categories')
-
     .select('*')
-
-    .eq(
-      'active',
-      true
-    )
-
-    .order(
-      'label',
-      {
-        ascending: true,
-      }
-    )
+    .eq('active', true)
+    .order('label', { ascending: true })
 
   if (error) {
     throw error
   }
 
   return data as Category[]
+
 }
 
-export async function
-seedDefaultCategories(
-  userId: string
-) {
+// Todas as categorias, inclusive as removidas.
+// Será usada no P8b, para mostrar o nome em transações antigas.
+export async function getAllCategories() {
 
-  const categories = [
-
-    ...INCOME_CATEGORIES.map(
-      (category) => ({
-
-        user_id: userId,
-
-        type: 'income',
-
-        value: category.value,
-
-        label: category.label,
-
-      })
-    ),
-
-    ...EXPENSE_CATEGORIES.map(
-      (category) => ({
-
-        user_id: userId,
-
-        type: 'expense',
-
-        value: category.value,
-
-        label: category.label,
-
-      })
-    ),
-
-    ...EXPENSE_SUBCATEGORIES.map(
-      (category) => ({
-
-        user_id: userId,
-
-        type: 'subcategory',
-
-        value: category.value,
-
-        label: category.label,
-
-      })
-    ),
-  ]
-
-  const {
-    error,
-  } = await supabase
-
+  const { data, error } = await supabase
     .from('categories')
-
-    .upsert(
-  categories,
-  {
-    onConflict:
-  'user_id,type,value'
-
-  
-  }
-)
+    .select('*')
+    .order('label', { ascending: true })
 
   if (error) {
     throw error
   }
+
+  return data as Category[]
+
+}
+
+export async function seedDefaultCategories(
+  userId: string
+) {
+
+  const categories = [
+    ...INCOME_CATEGORIES.map((category) => ({
+      user_id: userId,
+      type: 'income',
+      value: category.value,
+      label: category.label,
+    })),
+    ...EXPENSE_CATEGORIES.map((category) => ({
+      user_id: userId,
+      type: 'expense',
+      value: category.value,
+      label: category.label,
+    })),
+    ...EXPENSE_SUBCATEGORIES.map((category) => ({
+      user_id: userId,
+      type: 'subcategory',
+      value: category.value,
+      label: category.label,
+    })),
+  ]
+
+  const { error } = await supabase
+    .from('categories')
+    .upsert(categories, {
+      onConflict: 'user_id,type,value',
+    })
+
+  if (error) {
+    throw error
+  }
+
 }
 
 // Cria as categorias padrão só se o usuário ainda não tem nenhuma
@@ -152,315 +106,225 @@ export async function ensureDefaultCategories(
 
 }
 
-export async function
-createCategory({
+// ---------- Nomes e códigos ----------
+
+// Tira espaços extras das pontas e do meio
+function cleanLabel(label: string) {
+  return label.replace(/\s+/g, ' ').trim()
+}
+
+// Para comparar nomes sem diferenciar maiúsculas, acentos e espaços
+function normalizeLabel(label: string) {
+  return cleanLabel(label)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+// Gera o código interno a partir do nome ("Saúde e Bem-estar" -> "saude_e_bem_estar")
+function slugify(label: string) {
+  const slug = label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+
+  return slug || 'categoria'
+}
+
+// Garante um código que ainda não foi usado ("lazer", "lazer_2", "lazer_3"...)
+function uniqueValue(base: string, taken: string[]) {
+
+  if (!taken.includes(base)) {
+    return base
+  }
+
+  let number = 2
+
+  while (taken.includes(`${base}_${number}`)) {
+    number++
+  }
+
+  return `${base}_${number}`
+
+}
+
+// Todas as categorias de um tipo, ativas e removidas
+async function getCategoriesOfType(
+  userId: string,
+  type: string
+) {
+
+  const { data, error } = await supabase
+    .from('categories')
+    .select('id, value, label, active')
+    .eq('user_id', userId)
+    .eq('type', type)
+
+  if (error) {
+    throw error
+  }
+
+  return data as Pick<
+    Category,
+    'id' | 'value' | 'label' | 'active'
+  >[]
+
+}
+
+// ---------- Criar, renomear e remover ----------
+
+export async function createCategory({
   userId,
   type,
-  value,
   label,
 }: {
   userId: string
-
   type: string
-
-  value: string
-
   label: string
 }) {
 
-  const {
-    data: existing,
-  } = await supabase
+  const newLabel = cleanLabel(label)
 
-    .from('categories')
-
-    .select('*')
-
-    .eq(
-      'user_id',
-      userId
-    )
-
-    .eq(
-      'value',
-      value
-    )
-
-.eq(
-  'type',
-  type
-)
-
-    .maybeSingle()
-
-  /*
-    Categoria existe
-  */
-
-  if (existing) {
-
-    /*
-      Categoria inativa
-      → reativa
-    */
-
-    if (
-      existing.active ===
-      false
-    ) {
-
-      const {
-        error,
-      } = await supabase
-
-        .from('categories')
-
-        .update({
-          active: true,
-          label,
-        })
-
-        .eq(
-          'id',
-          existing.id
-        )
-
-      if (error) {
-        throw error
-      }
-
-      return
-    }
-
-    /*
-      Categoria já existe
-    */
-
-    throw new Error(
-      'Categoria já existe'
-    )
+  if (!newLabel) {
+    throw new Error('Informe o nome da categoria')
   }
 
-  /*
-    Categoria nova
-  */
+  const list = await getCategoriesOfType(userId, type)
+  const name = normalizeLabel(newLabel)
 
-  const {
-    error,
-  } = await supabase
+  // 1. Já existe uma categoria ATIVA com esse nome
+  const activeMatch = list.find(
+    (category) =>
+      category.active &&
+      normalizeLabel(category.label) === name
+  )
 
+  if (activeMatch) {
+    throw new Error('Já existe uma categoria com esse nome')
+  }
+
+  // 2. Existe uma categoria REMOVIDA com esse nome: reativa
+  //    (as transações antigas dela voltam a ficar juntas)
+  const removedMatch = list.find(
+    (category) =>
+      !category.active &&
+      normalizeLabel(category.label) === name
+  )
+
+  if (removedMatch) {
+
+    const { error } = await supabase
+      .from('categories')
+      .update({ active: true, label: newLabel })
+      .eq('id', removedMatch.id)
+
+    if (error) {
+      throw error
+    }
+
+    return
+
+  }
+
+  // 3. Categoria nova, com um código que ainda não existe
+  const value = uniqueValue(
+    slugify(newLabel),
+    list.map((category) => category.value)
+  )
+
+  const { error } = await supabase
     .from('categories')
-
     .insert({
       user_id: userId,
-
       type,
-
       value,
-
-      label,
+      label: newLabel,
+      active: true,
     })
 
   if (error) {
     throw error
   }
+
 }
 
-export async function
-updateCategory({
+// Renomear muda SÓ o nome exibido.
+// O código (value) continua o mesmo, então transações,
+// limites e relatórios continuam ligados à categoria.
+export async function updateCategory({
   id,
   userId,
   type,
   label,
-  value,
 }: {
   id: string
-
   userId: string
-
   type: string
-
   label: string
-
-  value: string
 }) {
 
-  /*
-    Desativa categoria antiga
-  */
+  const newLabel = cleanLabel(label)
 
-  const {
-    error: disableError,
-  } = await supabase
-
-    .from('categories')
-
-    .update({
-      active: false,
-    })
-
-    .eq(
-      'id',
-      id
-    )
-
-  if (disableError) {
-    throw disableError
+  if (!newLabel) {
+    throw new Error('Informe o nome da categoria')
   }
 
-  /*
-    Verifica se nova categoria
-    já existe
-  */
+  const list = await getCategoriesOfType(userId, type)
+  const name = normalizeLabel(newLabel)
 
-  const {
-    data: existing,
-  } = await supabase
+  // Outra categoria ATIVA já usa esse nome? Recusa sem mudar nada.
+  const conflict = list.some(
+    (category) =>
+      category.id !== id &&
+      category.active &&
+      normalizeLabel(category.label) === name
+  )
 
-    .from('categories')
-
-    .select('*')
-
-    .eq(
-      'user_id',
-      userId
-    )
-
-    .eq(
-      'value',
-      value
-    )
-
-.eq(
-  'type',
-  type
-)
-
-    .maybeSingle()
-
-  /*
-    Categoria já existe
-  */
-
-  if (existing) {
-
-    /*
-      Reativa categoria
-    */
-
-    if (
-      existing.active ===
-      false
-    ) {
-
-      const {
-        error,
-      } = await supabase
-
-        .from('categories')
-
-        .update({
-          active: true,
-          label,
-        })
-
-        .eq(
-          'id',
-          existing.id
-        )
-
-      if (error) {
-        throw error
-      }
-
-      return
-    }
-
-    throw new Error(
-      'Categoria já existe'
-    )
+  if (conflict) {
+    throw new Error('Já existe uma categoria com esse nome')
   }
 
-  /*
-    Cria nova categoria
-  */
-
-  const {
-    error: insertError,
-  } = await supabase
-
+  const { error } = await supabase
     .from('categories')
-
-    .insert({
-
-      user_id: userId,
-
-      type,
-
-      value,
-
-      label,
-
-      active: true,
-    })
-
-  if (insertError) {
-    throw insertError
-  }
-}
-
-export async function
-deleteCategory(
-  id: string
-) {
-
-  const {
-    error,
-  } = await supabase
-
-    .from('categories')
-
-    .update({
-      active: false,
-    })
-
-    .eq(
-      'id',
-      id
-    )
+    .update({ label: newLabel })
+    .eq('id', id)
 
   if (error) {
     throw error
   }
+
 }
 
-export async function
-updateCategoryLimit({
+export async function deleteCategory(id: string) {
+
+  const { error } = await supabase
+    .from('categories')
+    .update({ active: false })
+    .eq('id', id)
+
+  if (error) {
+    throw error
+  }
+
+}
+
+export async function updateCategoryLimit({
   id,
   monthly_limit,
 }: {
   id: string
-
-  monthly_limit:
-    number | null
+  monthly_limit: number | null
 }) {
 
-  const {
-    error,
-  } = await supabase
-
+  const { error } = await supabase
     .from('categories')
-
-    .update({
-      monthly_limit,
-    })
-
-    .eq(
-      'id',
-      id
-    )
+    .update({ monthly_limit })
+    .eq('id', id)
 
   if (error) {
     throw error
   }
+
 }

@@ -140,6 +140,17 @@ onDelete,
 
       </div>
 
+ {categories.some(
+        (category) =>
+          category.id === editingCategory
+      ) && (
+        <p className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800">
+          O novo nome também aparecerá nas transações
+          anteriores. Para manter o histórico separado,
+          remova esta categoria e crie uma nova.
+        </p>
+      )}
+
 <div className="space-y-3 md:hidden">
 
   {categories.map((category) => (
@@ -636,14 +647,6 @@ if (loading) {
 
       type: 'income',
 
-      value:
-        newCategory
-          .toLowerCase()
-          .replaceAll(
-            ' ',
-            '_'
-          ),
-
       label:
         newCategory,
     })
@@ -745,14 +748,7 @@ await updateCategory({
 
   label: editingValue,
 
-  value:
-    editingValue
-      .toLowerCase()
-      .replaceAll(
-        ' ',
-        '_'
-      ),
-})
+  })
 
   await reloadCategories()
 
@@ -764,9 +760,11 @@ await updateCategory({
 
   console.error(error)
 
-  toast.error(
-    'Erro ao atualizar categoria'
-  )
+ toast.error(
+      error instanceof Error
+        ? error.message
+        : 'Erro ao atualizar categoria'
+    )
 }
 
   setEditingCategory(
@@ -848,13 +846,7 @@ onDelete={(category) => {
 
         type: 'expense',
 
-        value:
-          newCategory
-            .toLowerCase()
-            .replaceAll(
-              ' ',
-              '_'
-            ),
+      
 
         label:
           newCategory,
@@ -947,13 +939,6 @@ onDelete={(category) => {
         label:
           editingValue,
 
-        value:
-          editingValue
-            .toLowerCase()
-            .replaceAll(
-              ' ',
-              '_'
-            ),
       })
 
       await reloadCategories()
@@ -966,9 +951,11 @@ onDelete={(category) => {
 
       console.error(error)
 
-      toast.error(
-        'Erro ao atualizar categoria'
-      )
+   toast.error(
+      error instanceof Error
+        ? error.message
+        : 'Erro ao atualizar categoria'
+    )
 
     } finally {
 
@@ -1050,13 +1037,7 @@ onDelete={(category) => {
 
         type: 'subcategory',
 
-        value:
-          newCategory
-            .toLowerCase()
-            .replaceAll(
-              ' ',
-              '_'
-            ),
+      
 
         label:
           newCategory,
@@ -1149,13 +1130,7 @@ onDelete={(category) => {
         label:
           editingValue,
 
-        value:
-          editingValue
-            .toLowerCase()
-            .replaceAll(
-              ' ',
-              '_'
-            ),
+  
       })
 
       await reloadCategories()
