@@ -15,7 +15,7 @@ O ponto de partida foi um design criado no Lovable. A partir dele, o código foi
 ## Funcionalidades
 
 ### Acesso e conta
-- Cadastro com nome e sobrenome, login por e-mail e senha
+- Cadastro com nome e sobrenome e confirmação por e-mail, login por e-mail e senha
 - Recuperação de senha por e-mail, com tela para definir a nova senha
 - Rotas privadas: dashboard, relatórios, exportações e configurações exigem login
 - Categorias padrão criadas automaticamente no primeiro acesso
@@ -46,7 +46,7 @@ O ponto de partida foi um design criado no Lovable. A partir dele, o código foi
 
 ### Configurações
 - Aba **Usuário**: dados pessoais, troca de senha e exclusão da conta
-- Aba **Sistema**: categorias de receita, categorias de despesa e subcategorias (adicionar, renomear e remover, com confirmação antes de remover)
+- Aba **Sistema**: categorias de receita, categorias de despesa e subcategorias. Renomear altera só o nome exibido, e transações, limites e relatórios continuam ligados à categoria. Remover pede confirmação e não apaga as transações já registradas
 
 ### Contato
 - Formulário de contato que envia e-mail por uma Edge Function do Supabase
@@ -69,7 +69,7 @@ O ponto de partida foi um design criado no Lovable. A partir dele, o código foi
 - **Isolamento de dados no banco.** As consultas do app não filtram por usuário: quem garante que cada pessoa veja apenas os próprios dados são as políticas de Row Level Security do PostgreSQL (`auth.uid() = user_id`).
 - **Datas como texto.** As datas são tratadas pelos números do formato `AAAA-MM-DD`, sem criar objetos `Date` a partir do texto, para que o fuso horário nunca desloque o dia. A soma de meses também respeita o último dia do mês (31/01 mais um mês resulta em 28/02).
 - **Parcelamento em centavos.** O total é dividido em centavos e a sobra da divisão é somada à primeira parcela, para que a soma das parcelas seja sempre igual ao valor da compra.
-- **Remoção lógica de categorias.** Remover uma categoria apenas a desativa, preservando o histórico. Criar uma categoria com o mesmo nome a reativa.
+- **Código fixo e nome editável nas categorias.** Cada categoria tem um código interno que nunca muda, e é ele que as transações e os limites guardam. Renomear altera só o nome exibido, por isso o histórico não se perde. Remover apenas desativa a categoria, e criar outra com o mesmo nome a reativa.
 - **Exclusão de conta no servidor.** A Edge Function `delete-account` descobre o usuário pelo token da sessão, e nunca por um dado enviado na requisição. As chaves estrangeiras com `ON DELETE CASCADE` removem transações, categorias e limites junto com a conta.
 - **Cálculos no navegador.** Saldo, gráficos e relatórios são calculados no cliente a partir das transações do usuário.
 
@@ -86,7 +86,7 @@ O ponto de partida foi um design criado no Lovable. A partir dele, o código foi
 ## Limitações conhecidas
 
 - Não há testes automatizados.
-- A confirmação de e-mail no cadastro está desativada no Supabase, por enquanto.
+- Os e-mails de autenticação usam o serviço padrão do Supabase, que tem limite de envio. Para uso em maior escala, seria necessário configurar um SMTP próprio.
 - O ESLint ainda aponta pendências, como regras de React Hooks e uso de `any`.
 - As transações são carregadas de uma vez e os cálculos são feitos no navegador. O limite de linhas da API do Supabase (configurado em 5.000) pode afetar contas com histórico muito grande.
 - O esquema do banco (tabelas e políticas de RLS) ainda não está versionado neste repositório.
